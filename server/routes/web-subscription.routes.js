@@ -25,9 +25,9 @@ if (!process.env.APPSPRO_SECRET_KEY && !process.env.DOWNLOAD_TOKEN_SECRET) {
 }
 
 /**
- * Validate Bangladesh Robi and Airtel mobile operators
+ * Validate Bangladesh Robi and Cirkle mobile operators
  * Robi prefix: 018...
- * Airtel prefix: 016...
+ * Cirkle prefix: 016...
  */
 function isSupportedCarrier(normalizedPhone) {
   if (!normalizedPhone || typeof normalizedPhone !== 'string') return false;
@@ -156,7 +156,7 @@ router.get('/app-info', async (req, res) => {
         frequency: (method && method.billing_period) || 'daily',
       },
       disclosure_md: appInfo.disclosure_md || null,
-      supported_carriers: ['Robi', 'Airtel'],
+      supported_carriers: ['Robi', 'Cirkle'],
       carrier_billing_provider: 'AppsPro / BDApps',
     });
   } catch (err) {
@@ -168,7 +168,7 @@ router.get('/app-info', async (req, res) => {
         currency: 'BDT',
         frequency: 'daily',
       },
-      supported_carriers: ['Robi', 'Airtel'],
+      supported_carriers: ['Robi', 'Cirkle'],
       carrier_billing_provider: 'AppsPro / BDApps',
     });
   }
@@ -202,7 +202,7 @@ router.post('/otp/request', webOtpRequestLimiter, async (req, res) => {
       return res.status(400).json({
         success: false,
         error: 'UNSUPPORTED_OPERATOR',
-        message: 'OsudSheba carrier billing currently supports Robi (018) and Airtel (016) numbers.',
+        message: 'OsudSheba carrier billing currently supports Robi (018) and Cirkle (016) numbers.',
       });
     }
 

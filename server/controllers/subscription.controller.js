@@ -297,7 +297,7 @@ class SubscriptionController {
         return res.status(400).json({
           success: false,
           error: 'UNSUPPORTED_OPERATOR',
-          message: 'Carrier billing is currently supported for Robi and Airtel numbers. (Supported prefixes: 018, 016).',
+          message: 'Carrier billing is currently supported for Robi and Cirkle numbers. (Supported prefixes: 018, 016).',
         });
       }
 

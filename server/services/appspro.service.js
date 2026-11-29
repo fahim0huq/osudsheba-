@@ -150,7 +150,7 @@ class AppsProService {
         name: 'OsudSheba',
         publishable_key: PUBLISHABLE_KEY,
         pricing: [
-          { method_name: 'bdapps', display_name: 'Robi / Airtel', price: '2.00', price_inclusive: null, billing_period: 'daily' },
+          { method_name: 'bdapps', display_name: 'Robi / Cirkle', price: '2.00', price_inclusive: null, billing_period: 'daily' },
         ],
         disclosure_md: null,
         is_sandbox: process.env.APPSPRO_ENV === 'sandbox',

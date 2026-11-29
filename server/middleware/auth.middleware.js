@@ -20,7 +20,9 @@ async function authenticateFirebaseToken(req, res, next) {
 
   try {
     // Allow mock authentication for local development/testing ONLY
-    if (process.env.NODE_ENV !== 'production' && process.env.ALLOW_MOCK_AUTH === 'true' && token.startsWith('mock_token_for_')) {
+    // Test-only sign-in. Never on the live server (Render or NODE_ENV=production), whatever
+    // ALLOW_MOCK_AUTH says: it would let anyone act as any user.
+    if (!require('../services/production_guard').isLiveServer() && process.env.ALLOW_MOCK_AUTH === 'true' && token.startsWith('mock_token_for_')) {
       // "mock_token_for_<uid>" or "mock_token_for_<uid>__phone_<+8801...>" (a phone sign-in).
       const [mockUid, mockPhone] = token.replace('mock_token_for_', '').split('__phone_');
       req.user = { uid: mockUid, email: `${mockUid}@example.com`, ...(mockPhone ? { phone_number: mockPhone } : {}) };

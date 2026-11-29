@@ -92,6 +92,16 @@ async function run() {
   check(simulation({ NODE_ENV: 'test' }) === 'true', 'test code works in local tests');
   check(simulation({ RENDER: 'true', NODE_ENV: '' }) === 'false', 'test code never works on Render');
 
+  // The test-only sign-in can never work on Render, even if ALLOW_MOCK_AUTH is turned on there.
+  const mockAuth = (extraEnv) => spawnSync(process.execPath, ['-e', `
+    const { authenticateFirebaseToken } = require(${JSON.stringify(path.join(__dirname, '..', 'middleware', 'auth.middleware.js'))});
+    const req = { headers: { authorization: 'Bearer mock_token_for_someone' } };
+    const res = { status(c) { process.stdout.write('denied ' + c); return { json() {} }; } };
+    Promise.resolve(authenticateFirebaseToken(req, res, () => process.stdout.write('signed in as ' + req.user.uid)));
+  `], { env: { ...process.env, ALLOW_MOCK_AUTH: 'true', ...extraEnv }, encoding: 'utf8', timeout: 60000 }).stdout.trim();
+  check(mockAuth({ NODE_ENV: 'test' }).startsWith('signed in'), 'test sign-in works in local tests');
+  check(!mockAuth({ RENDER: 'true', NODE_ENV: '' }).startsWith('signed in'), 'test sign-in never works on Render');
+
   // Website OTP limit: per phone number, so one busy number does not block everyone else.
   const { webSubscriptionRouter } = require('../routes/web-subscription.routes');
   const app = express();

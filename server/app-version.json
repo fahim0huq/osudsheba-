@@ -1,0 +1,8 @@
+{
+  "latestVersion": "1.0.2",
+  "latestBuild": 3,
+  "minimumBuild": 1,
+  "downloadUrl": "https://osudsheba.vercel.app/download",
+  "notesEn": "Link a subscription made on the website, by SMS or USSD. Reminders keep working if the subscription stops.",
+  "notesBn": "ওয়েবসাইট, SMS বা USSD-তে করা সাবস্ক্রিপশন অ্যাপে যুক্ত করা যায়। সাবস্ক্রিপশন বন্ধ হলেও রিমাইন্ডার চলবে।"
+}

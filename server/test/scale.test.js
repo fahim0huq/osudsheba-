@@ -85,6 +85,13 @@ async function run() {
   check(firestoreDown({ RENDER: 'true' }) === 3, 'live server: a Firestore failure fails the request, no switch to the JSON file');
   check(firestoreDown({ NODE_ENV: 'development' }) === 0, 'local: a Firestore failure still falls back to the JSON file');
 
+  // The 000000 test code can never work on Render, even if the test switch is turned on there.
+  const simulation = (extraEnv) => spawnSync(process.execPath, ['-e',
+    `process.stdout.write(String(require(${JSON.stringify(path.join(__dirname, '..', 'services', 'appspro.service.js'))}).sandboxSimulationAllowed()))`,
+  ], { env: { ...process.env, APPSPRO_ALLOW_SIMULATION: 'true', ...extraEnv }, encoding: 'utf8' }).stdout.trim();
+  check(simulation({ NODE_ENV: 'test' }) === 'true', 'test code works in local tests');
+  check(simulation({ RENDER: 'true', NODE_ENV: '' }) === 'false', 'test code never works on Render');
+
   // Website OTP limit: per phone number, so one busy number does not block everyone else.
   const { webSubscriptionRouter } = require('../routes/web-subscription.routes');
   const app = express();

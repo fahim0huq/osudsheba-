@@ -18,11 +18,12 @@ const TIMEOUT_MS = 30000;
  * subscription WITHOUT charging anyone. It must therefore be an explicit opt-in that can
  * never be active on a live server by accident:
  *   - APPSPRO_ALLOW_SIMULATION must be exactly "true", AND
- *   - NODE_ENV must not be "production".
+ *   - it is not the live server (Render, or NODE_ENV=production): never there, whatever
+ *     the other settings say.
  * (Previously any server where APPSPRO_ENV was not literally "production" accepted 000000.)
  */
 function sandboxSimulationAllowed() {
-  return process.env.APPSPRO_ALLOW_SIMULATION === 'true' && process.env.NODE_ENV !== 'production';
+  return process.env.APPSPRO_ALLOW_SIMULATION === 'true' && !require('./production_guard').isLiveServer();
 }
 
 /**

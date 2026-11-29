@@ -28,6 +28,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
   bool _isLoading = false;
   String? _errorMessage;
 
+  /// What the error box offers next: 'signup' after a failed log-in (Firebase does not say
+  /// whether the email has an account, so offer both), 'login' when sign-up finds the email
+  /// already registered.
+  String? _errorAction;
+
   @override
   void initState() {
     super.initState();
@@ -43,11 +48,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
   }
 
   void _toggleAuthMode() {
+    final email = _emailController.text;
     setState(() {
       _isSignUp = !_isSignUp;
       _errorMessage = null;
+      _errorAction = null;
       _formKey.currentState?.reset();
     });
+    _emailController.text = email; // keep the email when switching between log in and sign up
   }
 
   Future<void> _submit() async {
@@ -56,6 +64,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
     setState(() {
       _isLoading = true;
       _errorMessage = null;
+      _errorAction = null;
     });
 
     final email = _emailController.text.trim();
@@ -75,8 +84,22 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
       debugPrint('Email Authentication Error: $e\n$stackTrace');
       final settings = ref.read(appSettingsProvider);
       final lang = settings.language;
+      final error = e.toString();
+      final bn = lang == 'bn';
       setState(() {
-        _errorMessage = _getLocalizedError(e.toString(), lang);
+        if (!_isSignUp && (error.contains('Incorrect email or password') || error.contains('user-not-found'))) {
+          _errorMessage = bn
+              ? 'ভুল ইমেইল বা পাসওয়ার্ড। ওষুধসেবায় নতুন হলে আগে অ্যাকাউন্ট খুলুন।'
+              : 'Wrong email or password. New to OsudSheba? Create an account first.';
+          _errorAction = 'signup';
+        } else if (_isSignUp && error.contains('already in use')) {
+          _errorMessage = bn
+              ? 'এই ইমেইলে আগেই অ্যাকাউন্ট আছে। লগইন করুন।'
+              : 'You already have an account with this email. Log in instead.';
+          _errorAction = 'login';
+        } else {
+          _errorMessage = _getLocalizedError(error, lang);
+        }
       });
     } finally {
       if (mounted) {
@@ -314,6 +337,20 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
                                 ],
                               ),
                             ),
+                            if (_errorAction != null)
+                              Align(
+                                alignment: Alignment.centerRight,
+                                child: TextButton.icon(
+                                  onPressed: _isLoading ? null : _toggleAuthMode,
+                                  icon: Icon(_errorAction == 'signup' ? Icons.person_add_alt_1_rounded : Icons.login_rounded),
+                                  label: Text(
+                                    _errorAction == 'signup'
+                                        ? (lang == 'bn' ? 'নতুন অ্যাকাউন্ট খুলুন' : 'Create an account')
+                                        : (lang == 'bn' ? 'লগইন করুন' : 'Log in'),
+                                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                                  ),
+                                ),
+                              ),
                             const SizedBox(height: 10.0),
                           ],
 

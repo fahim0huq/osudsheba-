@@ -10,7 +10,9 @@ import '../../../core/services/mock_data_service.dart';
 import '../../../core/services/auth_service.dart';
 import '../../../shared/widgets/app_primary_button.dart';
 import '../../../shared/widgets/fade_slide_in.dart';
+import '../../../core/services/subscription_service.dart';
 import 'widgets/charge_waiting_card.dart';
+import 'widgets/verify_number_sheet.dart';
 
 class SubscriptionScreen extends ConsumerStatefulWidget {
   const SubscriptionScreen({super.key});
@@ -205,20 +207,7 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
             backgroundColor: AppColors.success,
           ),
         );
-        final profile = ref.read(userProfileProvider);
-        if (!profile.profileCompleted) {
-          if (effectiveRole(profile.role) == 'Caregiver') {
-            context.go('/caregiver-profile-setup');
-          } else {
-            context.go('/patient-profile-setup');
-          }
-        } else {
-          if (effectiveRole(profile.role) == 'Caregiver') {
-            context.go('/caregiver');
-          } else {
-            context.go('/home');
-          }
-        }
+        _goIntoApp();
         return;
       }
 
@@ -228,12 +217,43 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
         _referenceNo = refNo;
       });
       _startCountdown();
+    } on AlreadySubscribedException catch (e) {
+      // Subscribed already (website, SMS, USSD), not yet proven to be this account's number.
+      if (!mounted) return;
+      setState(() => _isLoading = false);
+      final verified = await showVerifyNumberSheet(context, initialPhone: e.phone);
+      if (verified != null) await _afterNumberVerified(verified);
     } catch (e) {
       if (!mounted) return;
       setState(() {
         _isLoading = false;
         _errorMessage = e.toString().replaceAll('Exception:', '').trim();
       });
+    }
+  }
+
+  /// The number was verified and added to the account: the server now links a subscription
+  /// made with it (website, SMS, USSD). Into the app if it is active; otherwise subscribe.
+  Future<void> _afterNumberVerified(String phone) async {
+    final bn = ref.read(appSettingsProvider).language == 'bn';
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+    await ref.read(subscriptionProvider.notifier).refreshStatus();
+    if (!mounted) return;
+    setState(() => _isLoading = false);
+    if (ref.read(subscriptionProvider).valueOrNull?.isEntitled ?? false) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(bn ? 'নম্বর যাচাই হয়েছে। আপনার সাবস্ক্রিপশন চালু আছে!' : 'Number verified. Your subscription is active!'),
+        backgroundColor: AppColors.success,
+      ));
+      _goIntoApp();
+    } else {
+      _phoneController.text = phone;
+      setState(() => _errorMessage = bn
+          ? 'এই নম্বরে চালু সাবস্ক্রিপশন পাওয়া যায়নি। নিচে সাবস্ক্রাইব করুন।'
+          : 'No active subscription was found for this number. Subscribe below.');
     }
   }
 
@@ -414,6 +434,10 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (!_isOtpSent) ...[
+                VerifyNumberCard(onVerified: _afterNumberVerified),
+                const SizedBox(height: 14),
+              ],
               // Header Card
               FadeSlideIn(
                 child: Container(

@@ -230,6 +230,32 @@ async function run() {
     eq(store.w4.status, 'cancelled', 'cancel works');
   });
 
+  await test('verified number with no record: the operator says subscribed -> linked (no new charge)', async () => {
+    store = {};
+    AppsProService.getLiveStatusByPhone = async () => ({ subscription_status: 'REGISTERED' });
+    const r = await call(SubscriptionController.getStatus, { uid: 'g1', phone: '+8801811112222' });
+    eq(r.body.valid, true, 'valid');
+    eq(store.g1.phone, '01811112222', 'phone saved');
+  });
+
+  await test('...the operator says not subscribed -> nothing linked, and not asked again at once', async () => {
+    store = {};
+    let calls = 0;
+    AppsProService.getLiveStatusByPhone = async () => { calls++; return { subscription_status: 'UNREGISTERED' }; };
+    eq((await call(SubscriptionController.getStatus, { uid: 'g2', phone: '+8801833334444' })).body.valid, false, 'first');
+    eq((await call(SubscriptionController.getStatus, { uid: 'g2', phone: '+8801833334444' })).body.valid, false, 'second');
+    eq(calls, 1, 'operator asked once');
+    eq(store.g2, undefined, 'no record');
+  });
+
+  await test('no verified number: the operator is never asked', async () => {
+    store = {};
+    let calls = 0;
+    AppsProService.getLiveStatusByPhone = async () => { calls++; return { subscription_status: 'REGISTERED' }; };
+    eq((await call(SubscriptionController.getStatus, { uid: 'g3' })).body.valid, false, 'valid');
+    eq(calls, 0, 'calls');
+  });
+
   console.log(`\nTEST SUMMARY: ${passed} PASSED, ${failed} FAILED\n`);
   process.exit(failed ? 1 : 0);
 }

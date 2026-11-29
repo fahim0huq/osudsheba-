@@ -32,6 +32,31 @@ function verifiedPhone(req) {
   return normalizeBangladeshPhone(req.user?.phone_number || req.user?.phoneNumber || '');
 }
 
+/**
+ * A verified number with no subscription record here: ask BDApps (through AppsPro) whether
+ * it is subscribed. This finds website subscriptions whose record was lost (before the
+ * Firestore move) or never arrived. Asked at most once per LIVE_LOOKUP_MS per number, so
+ * unsubscribed users opening the app do not call AppsPro every time. Returns the active
+ * status string, or null (not active, unknown, or AppsPro unreachable).
+ */
+const LIVE_LOOKUP_MS = 5 * 60 * 1000;
+const lastLiveLookup = new Map();
+async function liveActiveStatusForPhone(phone) {
+  const now = Date.now();
+  if (now - (lastLiveLookup.get(phone) || 0) < LIVE_LOOKUP_MS) return null;
+  lastLiveLookup.set(phone, now);
+  if (lastLiveLookup.size > 50000) lastLiveLookup.clear();
+  try {
+    const live = await AppsProService.getLiveStatusByPhone(phone);
+    const status = live?.subscription_status || live?.raw?.subscriptionStatus || null;
+    if (!status) return null;
+    return SubscriptionService.normalizeStatus(status).entitlementActive ? status : null;
+  } catch (err) {
+    console.warn(`[SubscriptionController] Live lookup for ${maskPhone(phone)} failed (${err.message}).`);
+    return null;
+  }
+}
+
 /** "tel:8801712345678" -> "01712345678" (BDApps ids can also be masked; then null). */
 function phoneFromSubscriberId(subscriberId) {
   const m = /^tel:(?:\+?880)(1\d{9})$/.exec(String(subscriberId || ''));
@@ -165,11 +190,18 @@ class SubscriptionController {
         if (normalizedPhone) {
           const phoneSub = await SubscriptionService.findSubscriptionByPhone(normalizedPhone);
           if (phoneSub && phoneSub.entitlementActive) {
-            console.log(`[SubscriptionController] Linked active website subscription for ${normalizedPhone} to UID ${uid}`);
+            console.log(`[SubscriptionController] Linked active website subscription for ${maskPhone(normalizedPhone)} to UID ${uid}`);
             sub = await SubscriptionService.saveSubscription(uid, {
               ...phoneSub,
               phone: normalizedPhone,
             });
+          } else {
+            // No record here: the operator may still know this number is subscribed.
+            const liveStatus = await liveActiveStatusForPhone(normalizedPhone);
+            if (liveStatus) {
+              console.log(`[SubscriptionController] ${maskPhone(normalizedPhone)} is subscribed at the operator; linked to UID ${uid}.`);
+              sub = await SubscriptionService.saveSubscription(uid, { status: liveStatus, phone: normalizedPhone });
+            }
           }
         }
       }

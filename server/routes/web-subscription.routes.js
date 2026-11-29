@@ -206,16 +206,17 @@ router.post('/otp/request', webOtpRequestLimiter, async (req, res) => {
       });
     }
 
-    // Already subscribed: no OTP is sent for such a number, so nothing here proves the visitor
-    // owns it. Say so, but grant nothing (no record, no download token); the owner links it in
-    // the app by verifying the number with a code sent to that phone.
+    // Already subscribed: no OTP is needed or sent. The website shows the download straight
+    // away (a 24-hour download pass). Nothing else is granted or saved here: the app itself
+    // still checks the subscription, and links it after a code sent to that phone.
     const alreadySubscribed = () => res.status(200).json({
       success: true,
       alreadyRegistered: true,
-      valid: false,
+      valid: true,
       status: 'already_subscribed',
       phoneMasked: maskPhone(normalizedPhone),
-      message: 'This number is already subscribed. Install the app, sign in, and verify this number there: no new charge.',
+      downloadToken: generateDownloadToken(normalizedPhone),
+      message: 'This number is already subscribed. Download the app: no new charge.',
     });
 
     const existingSub = await SubscriptionService.findSubscriptionByPhone(normalizedPhone);
@@ -372,6 +373,14 @@ router.post('/status', webStatusLimiter, async (req, res) => {
             subscribedAt: sub.subscribedAt,
           });
         }
+        // A valid pass with no record here: the operator said the number is subscribed (no
+        // record is saved for that). The download is allowed, as /download-check allows it.
+        return res.status(200).json({
+          success: true,
+          valid: true,
+          status: 'already_subscribed',
+          phoneMasked: maskPhone(payload.phone),
+        });
       }
     }
 

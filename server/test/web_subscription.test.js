@@ -150,7 +150,7 @@ async function runWebTests() {
     // TEST 12: Repeat OTP request for already subscribed phone -> alreadyRegistered: true
     const resRepeat = await sendHttpRequest('/web-subscription/otp/request', 'POST', {}, { phone: robiPhone });
     assert(resRepeat.status === 200 && resRepeat.body.alreadyRegistered === true, 'Requesting OTP for already subscribed number returns alreadyRegistered: true');
-    assert(resRepeat.body.valid === false && !resRepeat.body.downloadToken, 'An already subscribed number typed on the website gets no access or download token (no OTP proved ownership)');
+    assert(Boolean(resRepeat.body.downloadToken) && !resRepeat.body.reference_no, 'An already subscribed number gets the download straight away, with no new OTP');
 
     // TEST 13a: a phone number in the URL is not proof of owning it: nothing is linked
     const resUrlPhone = await sendHttpRequest(`/subscription/status?phone=${robiPhone}`, 'GET', {

@@ -6,6 +6,13 @@ import 'package:http/http.dart' as http;
 import 'package:appspro_sdk/appspro_sdk.dart';
 import '../models/subscription.dart';
 
+/// The number is already subscribed (website, SMS or USSD), but this account has not proven
+/// it owns the number: no OTP is sent for subscribed numbers. The app asks to verify it.
+class AlreadySubscribedException implements Exception {
+  const AlreadySubscribedException(this.phone);
+  final String phone;
+}
+
 class SubscriptionService {
   /// Base URL of the OsudSheba backend
   static const String defaultProductionUrl = 'https://osudsheba.onrender.com';
@@ -111,6 +118,8 @@ class SubscriptionService {
 
       if (response.statusCode == 200 && (data['success'] == true || data['reference_no'] != null)) {
         return data;
+      } else if (response.statusCode == 409 && data['error'] == 'ALREADY_SUBSCRIBED_ELSEWHERE') {
+        throw AlreadySubscribedException(phone);
       } else {
         throw Exception(data['message'] ?? data['error'] ?? 'OTP request failed.');
       }

@@ -206,42 +206,26 @@ router.post('/otp/request', webOtpRequestLimiter, async (req, res) => {
       });
     }
 
-    // Check if phone number is already actively subscribed in database
+    // Already subscribed: no OTP is sent for such a number, so nothing here proves the visitor
+    // owns it. Say so, but grant nothing (no record, no download token); the owner links it in
+    // the app by verifying the number with a code sent to that phone.
+    const alreadySubscribed = () => res.status(200).json({
+      success: true,
+      alreadyRegistered: true,
+      valid: false,
+      status: 'already_subscribed',
+      phoneMasked: maskPhone(normalizedPhone),
+      message: 'This number is already subscribed. Install the app, sign in, and verify this number there: no new charge.',
+    });
+
     const existingSub = await SubscriptionService.findSubscriptionByPhone(normalizedPhone);
-    if (existingSub && existingSub.entitlementActive) {
-      const downloadToken = generateDownloadToken(normalizedPhone);
-      return res.status(200).json({
-        success: true,
-        alreadyRegistered: true,
-        valid: true,
-        status: 'active',
-        phoneMasked: maskPhone(normalizedPhone),
-        downloadToken,
-        message: 'Your phone number is already registered with an active OsudSheba subscription!',
-      });
-    }
+    if (existingSub && existingSub.entitlementActive) return alreadySubscribed();
 
     // Call AppsPro to send OTP
     const externalUserId = `web_${normalizedPhone}`;
     const result = await AppsProService.requestOtp(normalizedPhone, externalUserId);
 
-    if (result.alreadyRegistered || result.valid) {
-      // Upstream already registered
-      await SubscriptionService.saveSubscription(externalUserId, {
-        status: 'active',
-        phone: normalizedPhone,
-      });
-      const downloadToken = generateDownloadToken(normalizedPhone);
-      return res.status(200).json({
-        success: true,
-        alreadyRegistered: true,
-        valid: true,
-        status: 'active',
-        phoneMasked: maskPhone(normalizedPhone),
-        downloadToken,
-        message: 'Your phone number already has an active subscription!',
-      });
-    }
+    if (result.alreadyRegistered || result.valid) return alreadySubscribed(); // operator: already subscribed
 
     const refNo = result.reference_no || result.referenceNo || result.ref_id || result.data?.reference_no;
 

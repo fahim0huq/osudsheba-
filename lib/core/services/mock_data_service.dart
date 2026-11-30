@@ -29,6 +29,17 @@ final userStorageInitProvider = FutureProvider.autoDispose.family<bool, String>(
   return true;
 });
 
+/// True once the signed-in user's medicines and dose logs are loaded (or nobody is signed
+/// in). An alarm can open the app from cold: until then the medicine list is still empty.
+final medicinesReadyProvider = Provider<bool>((ref) {
+  final auth = ref.watch(authStateProvider);
+  if (auth.hasError) return true; // nothing more will load
+  if (!auth.hasValue) return false;
+  final uid = auth.valueOrNull?.uid;
+  if (uid == null) return true;
+  return ref.watch(userStorageInitProvider(uid)).hasValue;
+});
+
 // Selected medicine provider
 final selectedMedicineProvider = StateProvider<Medicine?>((ref) => null);
 
@@ -467,23 +478,17 @@ class DoseLogsNotifier extends StateNotifier<List<DoseLog>> {
     return out;
   }
 
-  bool _isSameDay(DateTime a, DateTime b) {
-    return a.day == b.day && a.month == b.month && a.year == b.year;
-  }
-
   void addLog(DoseLog incoming) {
     final actual = incoming.actualTime ?? DateTime.now();
     final log = incoming.copyWith(
       scheduledTime: normalizeTimeString(incoming.scheduledTime) ?? incoming.scheduledTime,
       actualTime: actual,
-      scheduledDate: incoming.scheduledDate ?? dateKey(actual),
+      scheduledDate: incoming.scheduledDate ?? dateKey(dueDayFor(incoming.scheduledTime, actual)),
     );
-    final logDate = log.actualTime!;
     final existingIndex = state.indexWhere((l) =>
         l.medicineId == log.medicineId &&
         sameTimeOfDay(l.scheduledTime, log.scheduledTime) &&
-        l.actualTime != null &&
-        _isSameDay(l.actualTime!, logDate));
+        dueDateKeyOf(l) == log.scheduledDate);
 
     if (existingIndex != -1) {
       final existingLog = state[existingIndex];
@@ -509,14 +514,13 @@ class DoseLogsNotifier extends StateNotifier<List<DoseLog>> {
     }
   }
 
-  /// The existing log for the same medicine, slot and day as [log], if any.
+  /// The existing log for the same medicine, slot and due day as [log], if any.
   DoseLog? findSameSlotLog(DoseLog log) {
-    final day = log.actualTime ?? DateTime.now();
+    final due = log.scheduledDate ?? dateKey(dueDayFor(log.scheduledTime, log.actualTime ?? DateTime.now()));
     for (final l in state) {
       if (l.medicineId == log.medicineId &&
           sameTimeOfDay(l.scheduledTime, log.scheduledTime) &&
-          l.actualTime != null &&
-          _isSameDay(l.actualTime!, day)) {
+          dueDateKeyOf(l) == due) {
         return l;
       }
     }

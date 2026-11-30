@@ -24,7 +24,25 @@ extension MedicineScheduleX on Medicine {
   }
 }
 
-/// True if a dose log for [medicineId] at [slot] exists on [day] with one of [statuses].
+/// The day a dose at [slot] that is acted on at [at] was due: whichever of yesterday's and
+/// today's [slot] is nearer. An 11 PM dose taken at 12:10 AM belongs to the day before
+/// (filing it under the new day hid that night's 11 PM alarm).
+DateTime dueDayFor(String slot, DateTime at) {
+  final today = dateOnly(at);
+  final t = parseTimeOfDay(slot);
+  if (t == null) return today;
+  final todayAt = DateTime(at.year, at.month, at.day, t.hour, t.minute);
+  final yesterdayAt = DateTime(at.year, at.month, at.day - 1, t.hour, t.minute);
+  return at.difference(yesterdayAt) < todayAt.difference(at).abs() ? dateOnly(yesterdayAt) : today;
+}
+
+/// The due day of [log]: its stored [DoseLog.scheduledDate], else worked out from when it was
+/// recorded (older logs).
+String? dueDateKeyOf(DoseLog log) =>
+    log.scheduledDate ?? (log.actualTime == null ? null : dateKey(dueDayFor(log.scheduledTime, log.actualTime!)));
+
+/// True if a dose log for [medicineId] at [slot] that was due on [day] exists with one of
+/// [statuses].
 bool hasDoseLog(
   List<DoseLog> logs,
   String medicineId,
@@ -35,8 +53,7 @@ bool hasDoseLog(
   return logs.any((l) =>
       l.medicineId == medicineId &&
       sameTimeOfDay(l.scheduledTime, slot) &&
-      l.actualTime != null &&
-      isSameDay(l.actualTime!, day) &&
+      dueDateKeyOf(l) == dateKey(day) &&
       statuses.contains(l.status.toLowerCase()));
 }
 

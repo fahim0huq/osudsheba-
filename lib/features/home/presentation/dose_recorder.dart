@@ -4,6 +4,7 @@ import 'package:uuid/uuid.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/models/mock_models.dart';
 import '../../../core/services/mock_data_service.dart';
+import '../../../core/services/notification_service.dart';
 import '../../../shared/widgets/confirm_dialog.dart';
 
 /// Records [status] ("taken" / "skipped") for every medicine in [meds] at [slot] today,
@@ -25,6 +26,8 @@ void recordDoses(BuildContext context, WidgetRef ref, List<Medicine> meds, Strin
     final stored = notifier.addLogReturning(log);
     changes.add((stored, previous));
   }
+  // The alarm for this time may still be in the notification bar: it is dealt with now.
+  NotificationService.instance.dismissIfHandled(slot);
   final taken = status == 'taken';
   final messenger = ScaffoldMessenger.of(context);
   messenger.hideCurrentSnackBar();

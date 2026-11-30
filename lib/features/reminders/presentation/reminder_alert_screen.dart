@@ -42,8 +42,16 @@ class _ReminderAlertScreenState extends ConsumerState<ReminderAlertScreen> {
   bool _busy = false; // guards double taps (shaky hands)
   int _page = 0;
 
-  /// The medicines due now, fixed when the screen opens so pages do not jump as doses are logged.
-  late final List<Medicine> _meds = _resolveDue();
+  /// The medicines due now, fixed once they are known so pages do not jump as doses are
+  /// logged. Null while the app is still loading them: an alarm tapped when the app was
+  /// closed opens this screen before sign-in and the medicines have loaded, and picking
+  /// them then showed "nothing left to take" although a dose was due.
+  List<Medicine>? _resolved;
+  List<Medicine> get _meds => _resolved ?? const [];
+
+  /// Stops waiting for the medicines after this long (then shows what is there).
+  static const _loadWait = Duration(seconds: 10);
+  Timer? _waitTimer;
   final Set<String> _taken = {};
 
   String get _lang => ref.read(appSettingsProvider).language;
@@ -60,26 +68,37 @@ class _ReminderAlertScreenState extends ConsumerState<ReminderAlertScreen> {
     _tts = TtsService.instance.stateStream.listen((s) {
       if (mounted) setState(() => _speaking = s == TtsState.playing);
     });
+    _waitTimer = Timer(_loadWait, () {
+      if (mounted && _resolved == null) setState(() => _resolve());
+    });
+  }
+
+  /// Picks the medicines due (once) and reads them out.
+  void _resolve() {
+    _resolved = _resolveDue();
+    _waitTimer?.cancel();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _meds.isNotEmpty) TtsService.instance.speakOverview(_meds, lang: _lang);
     });
   }
 
-  /// Medicines due in this slot today that have not been taken or skipped yet.
+  /// Medicines due in this slot that have not been taken or skipped yet. After midnight a
+  /// late-night alarm (snoozed past 12) is still the day before's dose.
   List<Medicine> _resolveDue() {
     if (widget.isTest) return const [];
-    final now = DateTime.now();
+    final due = dueDayFor(widget.scheduledTime, DateTime.now());
     final logs = ref.read(doseLogsProvider);
     return ref.read(medicinesProvider).where((m) {
-      if (!m.isScheduledOn(now)) return false;
+      if (!m.isScheduledOn(due)) return false;
       if (!m.times.any((t) => sameTimeOfDay(t, widget.scheduledTime))) return false;
-      return !hasDoseLog(logs, m.id, widget.scheduledTime, now);
+      return !hasDoseLog(logs, m.id, widget.scheduledTime, due);
     }).toList();
   }
 
   @override
   void dispose() {
     _tts?.cancel();
+    _waitTimer?.cancel();
     _pages.dispose();
     TtsService.instance.stop();
     _lockScreen.invokeMethod('clearLockScreen').catchError((_) {}); // back behind the lock screen
@@ -193,6 +212,8 @@ class _ReminderAlertScreenState extends ConsumerState<ReminderAlertScreen> {
   @override
   Widget build(BuildContext context) {
     final lang = ref.watch(appSettingsProvider).language;
+    final ready = ref.watch(medicinesReadyProvider);
+    if (_resolved == null && (ready || widget.isTest)) _resolve();
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -209,7 +230,9 @@ class _ReminderAlertScreenState extends ConsumerState<ReminderAlertScreen> {
             ),
           ),
           child: SafeArea(
-            child: _meds.isEmpty
+            child: _resolved == null
+                ? const Center(child: CircularProgressIndicator(color: Colors.white))
+                : _meds.isEmpty
                 ? AlarmEmptyView(isTest: widget.isTest, lang: lang, onClose: () => _leave())
                 : _alarm(lang),
           ),

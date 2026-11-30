@@ -208,6 +208,20 @@ async function processEvent(eventType, payload) {
 
   const now = new Date().toISOString();
 
+  // Out-of-order protection: AppsPro can deliver (or retry) an older event after a newer one,
+  // e.g. "verified" from before a cancel. Each change stores when its event happened; an event
+  // older than the last one applied to this subscriber is ignored.
+  const eventAt = Date.parse(payload.occurred_at || payload.created_at || data.occurred_at || '') || null;
+  if (eventAt && targetUid && eventType.startsWith('subscriber.')) {
+    const current = await SubscriptionService.getSubscription(targetUid);
+    const lastAt = Date.parse(current?.lastEventAt || '') || 0;
+    if (lastAt && eventAt < lastAt) {
+      console.log(`[Webhook] ${eventType} for ${targetUid} is older than the last applied event; ignored.`);
+      return;
+    }
+  }
+  const stamp = eventAt ? { lastEventAt: new Date(eventAt).toISOString() } : {};
+
   switch (eventType) {
     // The AppsPro dashboard describes subscriber.created as "when user requests OTP" (the docs
     // say REGISTERED), so the event name alone never grants premium: the subscriber's own
@@ -237,6 +251,7 @@ async function processEvent(eventType, payload) {
         appsproSubscriberId: subscriberId,
         ...(phone ? { phone } : {}),
         frequency: data.frequency || 'daily',
+        ...stamp,
         ...(entitlementActive ? { subscribedAt: data.subscribed_at || data.created_at || now, cancelledAt: null } : {}),
       });
       break;
@@ -247,6 +262,7 @@ async function processEvent(eventType, payload) {
       await SubscriptionService.saveSubscription(targetUid, {
         status: 'cancelled',
         cancelledAt: data.cancelled_at || now,
+        ...stamp,
       });
       break;
     }
@@ -272,6 +288,7 @@ async function processEvent(eventType, payload) {
         await SubscriptionService.saveSubscription(targetUid, {
           status: statusName,
           appsproSubscriberId: subscriberId,
+          ...stamp,
         });
       } else {
         console.log(`[Webhook] Unhandled event type: ${eventType}. Logged safely.`);

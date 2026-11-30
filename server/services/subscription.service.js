@@ -114,13 +114,24 @@ function writeLocalData(file, data) {
  * means carrier charging has not succeeded (e.g. insufficient airtime balance).
  * Only confirmed active/registered status grants active entitlement.
  */
+/**
+ * BDApps statuses for a subscriber who is still subscribed but whose daily charge did not go
+ * through (no balance) or who is held by the operator. A BDApps subscription lasts until the
+ * person unsubscribes, and BDApps keeps retrying the charge, so these keep the plan on.
+ */
+const STILL_SUBSCRIBED = new Set([
+  'temporary blocked', 'temporarily blocked', 'blocked', 'suspended',
+  'charging failed', 'charge failed', 'low balance', 'insufficient balance', 'grace',
+]);
+
 function normalizeStatus(rawStatus) {
   if (!rawStatus || typeof rawStatus !== 'string') {
     return { status: 'unknown', entitlementActive: false };
   }
-  const s = rawStatus.toLowerCase().trim();
+  // "TEMPORARY_BLOCKED", "temporary-blocked" and "Temporary Blocked" are the same status.
+  const s = rawStatus.toLowerCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
 
-  if (s === 'active' || s === 'registered' || s === 'subscribed' || s === 'success') {
+  if (s === 'active' || s === 'registered' || s === 'subscribed' || s === 'success' || STILL_SUBSCRIBED.has(s)) {
     return { status: 'active', entitlementActive: true };
   }
   if (s === 'pending' || s.includes('pending')) {
@@ -133,8 +144,17 @@ function normalizeStatus(rawStatus) {
     return { status: 'inactive', entitlementActive: false };
   }
 
-  // Safe fail-closed for any unrecognized status
+  // An unrecognised status never grants a plan (see endsPlan for what may take one away).
   return { status: s, entitlementActive: false };
+}
+
+/**
+ * True only for a status that means the person unsubscribed (or the operator removed the
+ * number). Anything else BDApps reports later (an unknown status, a failed charge) leaves an
+ * existing plan as it is: only an unsubscribe ends a BDApps subscription.
+ */
+function endsPlan(rawStatus) {
+  return normalizeStatus(rawStatus).status === 'cancelled';
 }
 
 class SubscriptionService {
@@ -143,6 +163,11 @@ class SubscriptionService {
    */
   static normalizeStatus(status) {
     return normalizeStatus(status);
+  }
+
+  /** True only when [status] means the person unsubscribed (see endsPlan above). */
+  static endsPlan(status) {
+    return endsPlan(status);
   }
 
   /**
@@ -417,4 +442,5 @@ class SubscriptionService {
 module.exports = {
   SubscriptionService,
   normalizeStatus,
+  endsPlan,
 };

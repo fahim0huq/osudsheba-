@@ -125,11 +125,21 @@ async function recheckWithAppsPro(uid, sub) {
   }
   if (!status) return sub;
   const { status: normalized, entitlementActive } = SubscriptionService.normalizeStatus(status);
+  if (entitlementActive && !sub.entitlementActive) {
+    // Subscribed at the operator but off here (switched off by an older, stricter rule).
+    console.log(`[SubscriptionController] Re-check: ${uid} is ${status} at the operator; plan restored.`);
+    return SubscriptionService.saveSubscription(uid, { status: 'active', cancelledAt: null });
+  }
   if (entitlementActive || normalized === 'pending') {
     return SubscriptionService.saveSubscription(uid, {}); // unchanged: refresh lastVerifiedAt
   }
-  console.log(`[SubscriptionController] Re-check: ${uid} is now ${status} at the operator; premium removed.`);
-  return SubscriptionService.saveSubscription(uid, { status });
+  if (SubscriptionService.endsPlan(status)) {
+    console.log(`[SubscriptionController] Re-check: ${uid} is now ${status} at the operator; premium removed.`);
+    return SubscriptionService.saveSubscription(uid, { status });
+  }
+  // Not an unsubscribe: a BDApps subscription lasts until the person unsubscribes.
+  console.log(`[SubscriptionController] Re-check: ${uid} reported as "${status}" by the operator; plan kept.`);
+  return SubscriptionService.saveSubscription(uid, {});
 }
 
 /**
@@ -180,7 +190,11 @@ class SubscriptionController {
     try {
       const uid = req.user.uid;
       let sub = await SubscriptionService.getSubscription(uid);
-      if (sub && (sub.entitlementActive || sub.status === 'pending')) sub = await recheckWithAppsPro(uid, sub);
+      // Also re-checked: a plan that is off without an unsubscribe (an older rule switched
+      // plans off when a daily charge failed); the operator's answer can restore it.
+      if (sub && (sub.entitlementActive || sub.status === 'pending' || !SubscriptionService.endsPlan(sub.status))) {
+        sub = await recheckWithAppsPro(uid, sub);
+      }
 
       // If no active subscription for UID, check if user's phone has an active subscription (e.g., from website subscription portal)
       // Only the phone number Firebase verified at sign-in counts here, never one passed in

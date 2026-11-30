@@ -283,10 +283,14 @@ async function processEvent(eventType, payload) {
     default: {
       // Generic subscriber.<status> handling
       if (eventType.startsWith('subscriber.')) {
-        const statusName = eventType.replace('subscriber.', '');
-        console.log(`[Webhook] Generic subscriber status update (${statusName}) for user ${targetUid}`);
+        const statusName = data.status || eventType.replace('subscriber.', '');
+        const { entitlementActive } = SubscriptionService.normalizeStatus(statusName);
+        // Only an unsubscribe ends the plan. A failed daily charge or a status we do not know
+        // leaves it as it is (BDApps keeps retrying the charge); a subscribed status turns it on.
+        const applies = entitlementActive || SubscriptionService.endsPlan(statusName);
+        console.log(`[Webhook] Subscriber status "${statusName}" for user ${targetUid}: ${applies ? 'applied' : 'plan kept as it is'}`);
         await SubscriptionService.saveSubscription(targetUid, {
-          status: statusName,
+          ...(applies ? { status: statusName } : {}),
           appsproSubscriberId: subscriberId,
           ...stamp,
         });

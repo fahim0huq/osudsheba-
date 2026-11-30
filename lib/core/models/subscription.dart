@@ -233,7 +233,7 @@ class AppPricingInfo {
     amount: '2.00',
     currency: 'BDT',
     frequency: 'daily',
-    supportedCarriers: ['Robi', 'Airtel'],
+    supportedCarriers: ['Robi', 'Cirkle'],
     isFallback: true,
   );
 }

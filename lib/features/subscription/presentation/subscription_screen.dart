@@ -516,7 +516,7 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
                               style: const TextStyle(color: Colors.white70, fontSize: 13.0),
                             ),
                             Text(
-                              isBn ? '(রবি ও এয়ারটেল)' : '(Robi & Airtel)',
+                              isBn ? '(রবি ও সার্কেল)' : '(Robi & Cirkle)',
                               style: const TextStyle(color: Colors.amber, fontSize: 13.5, fontWeight: FontWeight.bold),
                             ),
                           ],
@@ -630,8 +630,8 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
                       const SizedBox(height: 6.0),
                       Text(
                         isBn 
-                          ? 'বিডিঅ্যাপস (BDApps) এর মাধ্যমে রবি ও এয়ারটেল গ্রাহকদের জন্য প্রযোজ্য।' 
-                          : 'Powered by BDApps for Robi and Airtel subscribers.',
+                          ? 'বিডিঅ্যাপস (BDApps) এর মাধ্যমে রবি ও সার্কেল গ্রাহকদের জন্য প্রযোজ্য।' 
+                          : 'Powered by BDApps for Robi and Cirkle subscribers.',
                         style: const TextStyle(fontSize: 13.5, color: AppColors.textSecondary),
                       ),
                       const SizedBox(height: 16.0),
@@ -669,7 +669,7 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
                       ] else if (!_isOtpSent) ...[
                         // Step 1: Phone input
                         Text(
-                          isBn ? 'আপনার রবি / এয়ারটেল মোবাইল নম্বর:' : 'Your Robi / Airtel mobile number:',
+                          isBn ? 'আপনার রবি / সার্কেল মোবাইল নম্বর:' : 'Your Robi / Cirkle mobile number:',
                           style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5, color: AppColors.textPrimary),
                         ),
                         const SizedBox(height: 8.0),

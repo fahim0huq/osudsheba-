@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../core/services/scan/prescription_text_parser.dart';
 import '../core/utils/access_mode.dart';
+import '../features/onboarding/presentation/alarm_setup_screen.dart';
 import '../features/prescription/presentation/photo_entry_screen.dart';
 import '../core/constants/app_features.dart';
 import '../core/models/mock_models.dart';
@@ -159,6 +160,8 @@ final GoRouter appRouter = GoRouter(
         StatefulShellBranch(routes: [GoRoute(path: '/caregiver', builder: (context, state) => const CaregiverDashboardScreen())]),
       ],
     ),
+    // The alarm-settings fix page (opened from the Home warning).
+    GoRoute(path: '/alarm-setup', builder: (context, state) => const AlarmSetupScreen()),
     // Report (adherence): opened from Settings.
     GoRoute(
       path: '/adherence',

@@ -1,5 +1,6 @@
 package com.medisathi.bd.osudsheba
 
+import android.app.AlarmManager
 import android.app.KeyguardManager
 import android.app.NotificationManager
 import android.content.Context
@@ -7,6 +8,8 @@ import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
+import android.provider.Settings
+import android.net.Uri
 import android.view.WindowManager
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -65,6 +68,41 @@ class MainActivity : FlutterActivity() {
                         result.success(
                             Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE || nm.canUseFullScreenIntent()
                         )
+                    }
+                    // What the alarms need, for the setup checklist (true = fine on this phone).
+                    "alarmPermissions" -> {
+                        val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                        val am = getSystemService(Context.ALARM_SERVICE) as AlarmManager
+                        val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
+                        result.success(mapOf(
+                            "notifications" to nm.areNotificationsEnabled(),
+                            "exactAlarms" to (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || am.canScheduleExactAlarms()),
+                            "fullScreen" to (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE || nm.canUseFullScreenIntent()),
+                            "battery" to pm.isIgnoringBatteryOptimizations(packageName),
+                        ))
+                    }
+                    // Opens the phone's own page for one of those settings.
+                    "openAlarmSetting" -> {
+                        val pkg = Uri.parse("package:$packageName")
+                        val intent = when (call.arguments as? String) {
+                            "notifications" -> Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+                            "exactAlarms" -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
+                                Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, pkg) else null
+                            "fullScreen" -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+                                Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, pkg) else null
+                            // App info: Battery -> Unrestricted (no special permission needed).
+                            "battery" -> Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg)
+                            else -> null
+                        }
+                        try {
+                            if (intent != null) startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                            else startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                            result.success(true)
+                        } catch (e: Exception) {
+                            startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                            result.success(false)
+                        }
                     }
                     else -> result.notImplemented()
                 }

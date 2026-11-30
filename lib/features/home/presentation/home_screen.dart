@@ -15,6 +15,7 @@ import 'widgets/next_dose_visuals.dart';
 import 'widgets/progress_ring_card.dart';
 import 'widgets/renew_banner.dart';
 import 'widgets/update_banner.dart';
+import 'widgets/alarm_warning_banner.dart';
 
 /// Home: today's progress ring, the animated next-dose card and one button that opens
 /// Today's medicines (where medicines are listed, added, changed, paused or deleted).
@@ -91,6 +92,7 @@ class HomeScreen extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const NudgeBanner(), // reminders sent by family
+            const AlarmWarningBanner(), // a setting the alarms need is off
             const UpdateBanner(), // a newer app version is out
             const RenewBanner(), // subscription off: reminders still work
             if (medicines.isEmpty)

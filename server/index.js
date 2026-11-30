@@ -18,6 +18,7 @@ const { handleAppsProWebhook } = require('./webhooks/appspro.webhook');
 const { webSubscriptionRouter } = require('./routes/web-subscription.routes');
 const { createFamilyRouter } = require('./routes/family.routes');
 const { createAppVersionRouter } = require('./routes/app-version.routes');
+const { createPhoneAuthRouter } = require('./routes/phone-auth.routes');
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -56,6 +57,7 @@ app.use('/appspro', subscriptionRoutes);
 app.use('/web-subscription', webSubscriptionRouter);
 app.use('/family', createFamilyRouter());
 app.use('/app', createAppVersionRouter());
+app.use('/auth/phone', createPhoneAuthRouter());
 
 // Prescription scanning now runs on the phone (ML Kit OCR + bundled medicine list), so
 // this server no longer receives prescription photos or calls a paid AI service.

@@ -105,7 +105,7 @@ backend expects).
 
 | Route | What it does |
 |---|---|
-| `GET /status` (alias `GET /subscription`) | `{ success, valid, status, reason, subscription }` (`reason` is `null` when valid). Re-checks an active plan with AppsPro every 15 min and a pending one every 15 s. |
+| `GET /status` (alias `GET /subscription`) | `{ success, valid, status, reason, subscription }` (`reason` is `null` when valid). Re-checks a plan with AppsPro's live status every 6 h (`SUBSCRIPTION_RECHECK_MINUTES`) and a pending one every 15 s. Only `UNREGISTERED` ends a plan; a plan that is off without an unsubscribe is restored when BDApps still reports `REGISTERED`. |
 | `GET /app-info` (public) | AppsPro `/sdk/app-info` payload as sent. If AppsPro is unreachable: same shape with `fallback: true`, last known price, no tax total, no disclosure. |
 | `POST /otp/request` | Body `{ phone }`. Robi/Airtel only (except sandbox). 6 per 10 min per user. Already-registered numbers are granted only to the Firebase-verified owner. |
 | `POST /otp/verify` | Body `{ reference_no, otp }`. Only the account that requested the OTP may verify it. `REGISTERED` → active; charging pending → `pending` (locked, app waits). |
@@ -135,8 +135,16 @@ There is no `/subscribe` route (OTP-free subscribe is server-to-server only).
      lists): the subscriber's `data.status` decides. `REGISTERED` grants; a `created` without a status
      or with a pending status never overwrites an active plan.
    - `subscriber.cancelled`: cancelled, premium removed.
-   - any other `subscriber.<status>`: stored normalised; unknown statuses fail closed.
+   - any other `subscriber.<status>` (status from `data.status`, else the event name): a subscribed
+     status turns the plan on, an unsubscribe status turns it off, and anything else (a failed
+     daily charge, a status we do not know) leaves the plan as it is and is logged.
    - `sms.received`, `ussd.received`: logged (masked `data.sourceAddress`), nothing else.
+
+**Only an unsubscribe ends a plan.** A BDApps subscription lasts until the person unsubscribes
+(in the app, on AppsPro's unsubscribe page, or by SMS/USSD with BDApps), and BDApps keeps retrying
+a daily charge that failed for lack of balance. So `TEMPORARY BLOCKED`, `BLOCKED` and similar
+charge-trouble statuses keep the plan on (`STILL_SUBSCRIBED` in `subscription.service.js`), and an
+unknown status never takes a plan away (`endsPlan`). An unknown status also never grants one.
 
 **Pending is locked on purpose.** AppsPro's SDK treats `pending` as subscribed. OsudSheba does not:
 it waits (polling every 5–15 s) until the operator confirms the charge, so nobody gets premium

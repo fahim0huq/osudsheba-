@@ -96,7 +96,7 @@ class _VerifyNumberSheetState extends ConsumerState<_VerifyNumberSheet> {
 
   String _message(PhoneLinkError reason, bool bn) => switch (reason) {
         PhoneLinkError.invalidNumber =>
-          bn ? 'রবি (০১৮) বা এয়ারটেল (০১৬) নম্বর দিন।' : 'Enter a Robi (018) or Airtel (016) number.',
+          bn ? 'রবি (০১৮) বা সার্কেল (০১৬) নম্বর দিন।' : 'Enter a Robi (018) or Cirkle (016) number.',
         PhoneLinkError.wrongCode => bn ? 'কোডটি ভুল বা পুরনো। আবার চেষ্টা করুন।' : 'Wrong or expired code. Try again.',
         PhoneLinkError.usedByAnotherAccount => bn
             ? 'এই নম্বর দিয়ে আরেকটি অ্যাকাউন্ট আছে। লগআউট করে "ফোন নম্বর দিয়ে লগইন" করুন।'

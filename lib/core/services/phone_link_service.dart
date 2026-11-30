@@ -23,7 +23,7 @@ class PhoneLinkService {
   String? _verificationId;
 
   /// "01812345678", "8801812345678" or "+880 1812-345678" -> "+8801812345678"; null if not
-  /// a Robi (018) or Airtel (016) number.
+  /// a Robi (018) or Cirkle (016) number.
   static String? toInternational(String input) {
     var digits = input.replaceAll(RegExp(r'\D'), '');
     if (digits.startsWith('880')) digits = digits.substring(3);

@@ -11,7 +11,7 @@ void main() {
         'pricing': [
           {
             'method_name': 'bdapps',
-            'display_name': 'Robi / Airtel',
+            'display_name': 'Robi / Cirkle',
             'price': '2.00',
             'price_inclusive': '2.62',
             'billing_period': 'daily',

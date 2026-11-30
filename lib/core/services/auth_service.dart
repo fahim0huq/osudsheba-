@@ -130,7 +130,7 @@ class FirebaseAuthService implements AuthService {
       // Bangladesh mobile number is exactly 11 digits (including leading 0),
       // which is 10 digits after stripping the leading 0 or 880.
       if (digits.length != 10 || (!digits.startsWith('18') && !digits.startsWith('16'))) {
-        throw Exception('Only Robi and Airtel numbers are supported.');
+        throw Exception('Only Robi and Cirkle numbers are supported.');
       }
 
       final formattedPhone = '+880$digits';

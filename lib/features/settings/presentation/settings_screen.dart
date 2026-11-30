@@ -566,7 +566,7 @@ class SettingsScreen extends ConsumerWidget {
                 _buildInfoRow(isBn ? 'প্ল্যান:' : 'Plan:', isBn ? 'দৈনিক ২.০০ টাকা (Daily BDT 2.00)' : 'Daily BDT 2.00'),
                 _buildInfoRow(isBn ? 'মোবাইল নম্বর:' : 'Phone Number:', maskedPhone),
                 _buildInfoRow(isBn ? 'শুরুর তারিখ:' : 'Subscribed Since:', formattedDate),
-                _buildInfoRow(isBn ? 'বিলিং মাধ্যম:' : 'Carrier Provider:', 'BDApps (Robi / Airtel)'),
+                _buildInfoRow(isBn ? 'বিলিং মাধ্যম:' : 'Carrier Provider:', 'BDApps (Robi / Cirkle)'),
                 const SizedBox(height: 24.0),
                 SizedBox(
                   width: double.infinity,

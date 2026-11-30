@@ -288,10 +288,18 @@ class NotificationService {
 
   int _legacySlotId(String timeStr) => timeStr.trim().toUpperCase().hashCode & 0x7FFFFFFF;
 
-  /// How far ahead one-off alarms are created for medicines that have an end date.
-  /// Kept short because iOS only keeps the 64 nearest pending notifications; alarms are
-  /// rebuilt every time the app is opened, so the window keeps moving forward.
-  static const int scheduleHorizonDays = 10;
+  /// How far ahead one-off alarms are created for medicines that have an end date (alarms
+  /// are rebuilt whenever the app is opened, so the window keeps moving forward). Someone
+  /// who only dismisses the notifications and never opens the app still gets a month.
+  /// iOS keeps only the 64 nearest notifications, so it stays short there.
+  static int get scheduleHorizonDays => defaultTargetPlatform == TargetPlatform.iOS ? 10 : 30;
+
+  /// Android refuses more than 500 alarms per app (Samsung); stay well under it.
+  static const int alarmBudget = 300;
+
+  /// The days ahead to schedule for [slotCount] time slots: fewer when there are many slots.
+  static int horizonFor(int slotCount) =>
+      slotCount == 0 ? scheduleHorizonDays : (alarmBudget ~/ slotCount - 1).clamp(7, scheduleHorizonDays);
 
   // ---------------------------------------------------------------------------
   // Grouping
@@ -323,6 +331,8 @@ class NotificationService {
   // ---------------------------------------------------------------------------
 
   Future<void> _serial = Future.value();
+  List<Medicine>? _lastMeds;
+  List<DoseLog>? _lastLogs;
   List<Medicine>? _queuedMeds;
   List<DoseLog>? _queuedLogs;
   bool _rescheduleQueued = false;
@@ -336,6 +346,8 @@ class NotificationService {
     if (kIsWeb) return Future.value();
     _queuedMeds = List.of(medicines);
     _queuedLogs = List.of(logs);
+    _lastMeds = _queuedMeds;
+    _lastLogs = _queuedLogs;
     if (_rescheduleQueued) return _serial;
     _rescheduleQueued = true;
     _serial = _serial.then((_) async {
@@ -364,24 +376,26 @@ class NotificationService {
     final now = tz.TZDateTime.now(tz.local);
     final today = DateTime(now.year, now.month, now.day);
 
-    // Collect every slot used by any medicine during the horizon.
-    final slots = <String>{};
-    for (var d = 0; d <= scheduleHorizonDays; d++) {
-      slots.addAll(groupMedicinesByTime(medicines, day: today.add(Duration(days: d))).keys);
+    // Who is due at each slot on each day of the window.
+    var horizon = scheduleHorizonDays;
+    var days = _groupsByDay(medicines, today, horizon);
+    final slots = <String>{for (final g in days) ...g.keys};
+    final fitted = horizonFor(slots.length);
+    if (fitted < horizon) {
+      horizon = fitted;
+      days = days.sublist(0, horizon + 1);
     }
 
     var scheduled = 0;
     for (final slot in slots) {
       final t = parseTimeOfDay(slot)!;
-
-      // A medicine is "open-ended" if it has no end date inside the horizon.
-      bool isOpenEnded(Medicine m) =>
-          m.endDate == null || dateOnly(m.endDate!).isAfter(today.add(const Duration(days: scheduleHorizonDays)));
+      List<Medicine> groupOn(int d) => days[d][slot] ?? const <Medicine>[];
+      final repeatFrom = _repeatFrom(slot, days, today, horizon);
 
       int? repeatingFromDay;
-      for (var d = 0; d <= scheduleHorizonDays; d++) {
+      for (var d = 0; d <= horizon; d++) {
         final day = today.add(Duration(days: d));
-        final group = groupMedicinesByTime(medicines, day: day)[slot] ?? const <Medicine>[];
+        final group = groupOn(d);
         if (group.isEmpty) continue;
 
         final fireAt = tz.TZDateTime(tz.local, day.year, day.month, day.day, t.hour, t.minute);
@@ -390,8 +404,9 @@ class NotificationService {
           continue; // every dose in this slot was already taken/skipped today
         }
 
-        if (group.any(isOpenEnded)) {
-          // From here on, a daily repeating alarm covers this slot indefinitely.
+        if (d >= repeatFrom) {
+          // From here the same medicines are due every day with no end in sight: one daily
+          // repeating alarm covers this slot (its text lists exactly these medicines).
           repeatingFromDay = d;
           await _scheduleSlot(
             id: getTimeSlotNotificationId(slot),
@@ -405,8 +420,9 @@ class NotificationService {
           break;
         }
 
-        // Only fixed-course medicines here: schedule a one-off for this specific day,
-        // so alarms stop on the course's end date even if the app is never reopened.
+        // The medicines due here change before the end of the window (a course starts or
+        // ends): a one-off alarm for this day, naming that day's medicines, so alarms stop
+        // on a course's end date even if the app is never reopened.
         await _scheduleSlot(
           id: _dayNotificationId(slot, day),
           slot: slot,
@@ -421,8 +437,30 @@ class NotificationService {
         dev.log('NotificationService: Slot $slot uses one-off alarms (fixed-course medicines).');
       }
     }
-    dev.log('NotificationService: Rescheduled $scheduled alarms across ${slots.length} time slots');
+    dev.log('NotificationService: Rescheduled $scheduled alarms across ${slots.length} time slots ($horizon days ahead)');
     await _scheduleRefillReminders(medicines, logs, settings);
+  }
+
+  List<Map<String, List<Medicine>>> _groupsByDay(List<Medicine> medicines, DateTime today, int horizon) => [
+        for (var d = 0; d <= horizon; d++) groupMedicinesByTime(medicines, day: today.add(Duration(days: d))),
+      ];
+
+  /// The first day of the window from which [slot] has the same medicines every day to the
+  /// end of the window, at least one of them with no end inside it; past the window when
+  /// there is no such day (then only one-off alarms are used).
+  int _repeatFrom(String slot, List<Map<String, List<Medicine>>> days, DateTime today, int horizon) {
+    final last = days[horizon][slot] ?? const <Medicine>[];
+    final end = today.add(Duration(days: horizon));
+    if (!last.any((m) => m.endDate == null || dateOnly(m.endDate!).isAfter(end))) return horizon + 1;
+    Set<String> ids(List<Medicine> g) => {for (final m in g) m.id};
+    final want = ids(last);
+    var from = horizon;
+    while (from > 0) {
+      final g = days[from - 1][slot] ?? const <Medicine>[];
+      if (g.length != want.length || !ids(g).containsAll(want)) break;
+      from--;
+    }
+    return from;
   }
 
   /// "Time to buy" reminders for medicines whose counted stock is running low.
@@ -547,10 +585,14 @@ class NotificationService {
   /// Set when the OS refused exact alarms; reminders may then arrive several minutes late.
   bool exactAlarmsUnavailable = false;
 
+  /// Clears the alarms a rebuild re-creates. Kept: pending snoozes, and the 1-minute test
+  /// alarm (rebuilds run every few minutes and on every return to the app, and used to
+  /// delete a test that was about to ring, so the alarm "did not work").
   Future<void> _cancelScheduledExceptSnoozes() async {
     try {
       final pending = await _plugin.pendingNotificationRequests();
       for (final request in pending) {
+        if (request.id == testAlarmId) continue;
         var isSnooze = false;
         final p = request.payload;
         if (p != null) {
@@ -600,24 +642,47 @@ class NotificationService {
   }
 
   /// Removes the alarm notification currently showing for [timeStr] (and any pending snooze
-  /// for it). Call this when the dose is taken, skipped or snoozed, then let
-  /// [rescheduleAll] restore future days. Because the visible alarm and the repeating
-  /// schedule share an ID on Android, the repeating schedule is also cleared here; the
-  /// app's dose-log listener rebuilds it immediately afterwards.
-  Future<void> dismissTimeSlot(String timeStr) async {
-    if (kIsWeb) return;
+  /// for it). Call this when the dose is taken, skipped or snoozed. Because the visible
+  /// alarm and the repeating schedule share an ID on Android, this also clears the
+  /// repeating schedule, so the alarms are rebuilt right after, in the same queue as every
+  /// rebuild (run alongside one, it could clear tomorrow's alarm just re-created).
+  Future<void> dismissTimeSlot(String timeStr) {
+    if (kIsWeb) return Future.value();
     final now = DateTime.now();
     final ids = <int>{
       getTimeSlotNotificationId(timeStr),
       _dayNotificationId(timeStr, now),
+      _dayNotificationId(timeStr, DateTime(now.year, now.month, now.day - 1)),
       _snoozeNotificationId(timeStr),
       _legacySlotId(timeStr),
     };
-    for (final id in ids) {
+    _serial = _serial.then((_) async {
+      for (final id in ids) {
+        try {
+          await _plugin.cancel(id);
+        } catch (_) {}
+      }
+      final meds = _lastMeds;
+      if (meds == null) return;
       try {
-        await _plugin.cancel(id);
-      } catch (_) {}
-    }
+        await _rescheduleNow(meds, _lastLogs ?? const []);
+      } catch (e) {
+        dev.log('NotificationService Error: rebuild after dismiss failed: $e');
+      }
+    });
+    return _serial;
+  }
+
+  /// After a dose is recorded outside the alarm screen (Home, a medicine's page): clears the
+  /// alarm still showing for [timeStr] once every medicine due then is taken or skipped.
+  /// Left showing, tapping it opened an alarm with nothing left to take.
+  Future<void> dismissIfHandled(String timeStr) {
+    final meds = _lastMeds, logs = _lastLogs ?? const <DoseLog>[];
+    if (kIsWeb || meds == null) return Future.value();
+    final due = dueDayFor(timeStr, DateTime.now());
+    final group = groupMedicinesByTime(meds, day: due)[_slotKey(timeStr)] ?? const <Medicine>[];
+    if (!group.every((m) => hasDoseLog(logs, m.id, timeStr, due))) return Future.value();
+    return dismissTimeSlot(timeStr);
   }
 
   /// Compatibility alias.
@@ -686,6 +751,33 @@ class NotificationService {
         );
     await _scheduleMostReliable(schedule, 'test alarm');
     return scheduledDate;
+  }
+
+  /// A family reminder that arrived while the app is open (shown on the family channel,
+  /// never as an alarm). Tapping it opens Home, where the reminder is listed.
+  Future<void> showFamilyReminder(String title, String body) async {
+    if (kIsWeb) return;
+    try {
+      await _plugin.show(
+        _stableId('family|${DateTime.now().millisecondsSinceEpoch}'),
+        title,
+        body,
+        NotificationDetails(
+          android: AndroidNotificationDetails(
+            familyChannelId,
+            'Family reminders',
+            channelDescription: 'Reminders sent by family members who help you with your medicines.',
+            importance: Importance.high,
+            priority: Priority.high,
+            styleInformation: BigTextStyleInformation(body),
+          ),
+          iOS: const DarwinNotificationDetails(),
+        ),
+        payload: jsonEncode({'type': 'family_reminder'}),
+      );
+    } catch (e) {
+      dev.log('NotificationService: could not show family reminder: $e');
+    }
   }
 
   // ---------------------------------------------------------------------------

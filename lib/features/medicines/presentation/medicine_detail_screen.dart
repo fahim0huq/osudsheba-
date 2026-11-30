@@ -146,6 +146,8 @@ class _MedicineDetailScreenState extends ConsumerState<MedicineDetailScreen> {
       final stored = notifier.addLogReturning(log);
       // "Snooze" used to only write a log; it now really reminds again in 10 minutes.
       if (status == 'snoozed') NotificationService.instance.scheduleSnooze(currentMed, slot, 10);
+      // The alarm for this time may still be in the notification bar.
+      if (status == 'taken' || status == 'skipped') NotificationService.instance.dismissIfHandled(slot);
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(

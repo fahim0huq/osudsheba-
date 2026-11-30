@@ -94,6 +94,12 @@ class _OsudShebaAppState extends ConsumerState<OsudShebaApp> with WidgetsBinding
     try {
       final data = jsonDecode(payload) as Map<String, dynamic>;
       final String medicineId = data['medicineId'] as String? ?? '';
+      if (data['type'] == 'family_reminder') {
+        // A reminder from family: Home lists it (never the dose alarm screen).
+        _alarmChannel.invokeMethod('clearLockScreen').catchError((_) {});
+        appRouter.go('/home');
+        return;
+      }
       if (data['type'] == 'refill') {
         // Only dose alarms may appear over the lock screen; this opens normally.
         _alarmChannel.invokeMethod('clearLockScreen').catchError((_) {});

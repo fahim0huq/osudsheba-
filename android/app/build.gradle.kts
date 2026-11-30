@@ -70,6 +70,19 @@ android {
     }
 }
 
+// Release downloads are for phones only (64-bit and 32-bit ARM). x86_64 is for emulators and
+// Chromebooks and added ~34 MB (its own copy of Flutter and the scan model) to every download.
+// Debug builds keep it, so the emulator still works while developing. To test a release build on
+// the emulator: flutter build apk --release --target-platform android-x64 --android-project-arg=keep-x86=true
+androidComponents {
+    onVariants(selector().withBuildType("release")) { variant ->
+        if (project.findProperty("keep-x86") == null) {
+            variant.packaging.jniLibs.excludes.add("lib/x86_64/**")
+            variant.packaging.jniLibs.excludes.add("lib/x86/**")
+        }
+    }
+}
+
 kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17

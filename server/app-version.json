@@ -1,8 +1,8 @@
 {
-  "latestVersion": "1.0.3",
-  "latestBuild": 4,
+  "latestVersion": "1.0.4",
+  "latestBuild": 5,
   "minimumBuild": 1,
   "downloadUrl": "https://osudsheba.vercel.app/download",
-  "notesEn": "Sign in with your Robi or Cirkle number: the code also starts your subscription. Smaller download.",
-  "notesBn": "রবি বা সার্কেল নম্বর দিয়ে সাইন ইন করুন: কোড দিলেই সাবস্ক্রিপশনও চালু হবে। ডাউনলোড আরও ছোট।"
+  "notesEn": "Alarms are more reliable: a tapped alarm always shows your medicines, a warning appears if a phone setting stops alarms, and late-night doses are recorded correctly.",
+  "notesBn": "অ্যালার্ম আরও নির্ভরযোগ্য: অ্যালার্ম চাপলে সবসময় ওষুধ দেখাবে, ফোনের কোনো সেটিং অ্যালার্ম বন্ধ করলে সতর্কবার্তা আসবে, আর রাতের দেরিতে খাওয়া ওষুধ ঠিকভাবে রেকর্ড হবে।"
 }

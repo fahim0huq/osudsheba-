@@ -1,0 +1,337 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1720" viewBox="0 0 2000 1720" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#374151"/>
+    </marker>
+    <style>
+      .t { font-size: 15px; fill: #111827; }
+      .s { font-size: 13.5px; fill: #374151; }
+      .m { font-size: 12.5px; fill: #4b5563; }
+      .h { font-size: 19px; font-weight: 700; }
+      .h2 { font-size: 15.5px; font-weight: 700; fill: #111827; }
+      .mono { font-family: Consolas, 'Cascadia Mono', monospace; font-size: 12.5px; fill: #1f2937; }
+      .lbl { font-size: 13px; font-weight: 600; fill: #111827; }
+      .ln { stroke: #374151; stroke-width: 1.8; fill: none; }
+    </style>
+  </defs>
+
+  <rect width="2000" height="1720" fill="#fafaf9"/>
+
+  <!-- Title -->
+  <text x="40" y="50" font-size="30" font-weight="700" fill="#065f46">OsudSheba — system, data flow and database</text>
+  <text x="40" y="78" class="s">Android app · Node server · Next.js website · Firebase · AppsPro / BDApps billing. Numbers ①–⑩ are the flows listed at the bottom.</text>
+
+  <!-- Actors -->
+  <g>
+    <rect x="120" y="100" width="190" height="40" rx="20" fill="#fff" stroke="#9ca3af"/>
+    <text x="215" y="126" text-anchor="middle" class="t">👵 Patient (older adult)</text>
+    <rect x="350" y="100" width="230" height="40" rx="20" fill="#fff" stroke="#9ca3af"/>
+    <text x="465" y="126" text-anchor="middle" class="t">👨‍👩‍👧 Family member (own phone)</text>
+    <rect x="1560" y="100" width="220" height="40" rx="20" fill="#fff" stroke="#9ca3af"/>
+    <text x="1670" y="126" text-anchor="middle" class="t">🌐 Website visitor</text>
+    <path class="ln" d="M215,140 V168" marker-end="url(#a)"/>
+    <path class="ln" d="M465,140 V168" marker-end="url(#a)"/>
+    <path class="ln" d="M1670,140 V168" marker-end="url(#a)"/>
+  </g>
+
+  <!-- ANDROID APP -->
+  <rect x="40" y="170" width="580" height="650" rx="22" fill="#ecfdf5" stroke="#047857" stroke-width="2"/>
+  <text x="64" y="204" class="h" fill="#065f46">📱 Android app (Flutter) — on the phone</text>
+  <text x="64" y="226" class="m">Bangla / English · signed release 1.0.2 (build 3)</text>
+
+  <rect x="60" y="240" width="540" height="64" rx="12" fill="#fff" stroke="#a7f3d0"/>
+  <text x="76" y="263" class="h2">Screens</text>
+  <text x="76" y="287" class="s">Home · Medicines · Add / Edit · Alarm · Scan · Family · Settings · Report · Subscribe</text>
+
+  <rect x="60" y="316" width="540" height="88" rx="12" fill="#fff" stroke="#a7f3d0"/>
+  <text x="76" y="339" class="h2">⏰ Alarm engine ⑥ — works offline, no server</text>
+  <text x="76" y="362" class="s">One alarm per meal-time slot (morning / noon / night, before / after meal)</text>
+  <text x="76" y="383" class="s">lists every medicine due · full screen, even on the lock screen · snooze 10 / 15 min</text>
+
+  <rect x="60" y="416" width="540" height="140" rx="12" fill="#fff" stroke="#a7f3d0"/>
+  <text x="76" y="439" class="h2">💾 Local storage (Hive, one set per account) — source of truth for alarms</text>
+  <text x="76" y="464" class="mono">medicines_{uid}      dose_logs_{uid}      user_profile_{uid}</text>
+  <text x="76" y="486" class="mono">caregiver_alerts_{uid}      subscription_cache_{uid}</text>
+  <text x="76" y="508" class="mono">app_settings</text>
+  <text x="182" y="508" class="m">language · meal-slot times · text size · backup on/off</text>
+  <text x="76" y="538" class="m">Subscription cache keeps access when offline; alarms keep ringing if the plan lapses.</text>
+
+  <rect x="60" y="568" width="262" height="112" rx="12" fill="#fff" stroke="#a7f3d0"/>
+  <text x="76" y="591" class="h2">📷 Prescription scan</text>
+  <text x="76" y="614" class="s">ML Kit text recognition</text>
+  <text x="76" y="635" class="s">+ bundled bd_medicines.tsv</text>
+  <text x="76" y="659" class="m">Photo never leaves the phone</text>
+
+  <rect x="338" y="568" width="262" height="112" rx="12" fill="#fff" stroke="#a7f3d0"/>
+  <text x="354" y="591" class="h2">🔊 Read aloud</text>
+  <text x="354" y="614" class="s">Text-to-speech in Bangla /</text>
+  <text x="354" y="635" class="s">English for each medicine</text>
+  <text x="354" y="659" class="m">On the phone</text>
+
+  <rect x="60" y="692" width="540" height="112" rx="12" fill="#fff" stroke="#a7f3d0"/>
+  <text x="76" y="715" class="h2">🔄 Online parts</text>
+  <text x="76" y="739" class="s">Sign-in ③ · subscription check ④ · cloud backup ⑦ (only if switched on)</text>
+  <text x="76" y="761" class="s">Family sharing ⑧ · update check ⑨ · delete account ⑩</text>
+  <text x="76" y="784" class="m">“Already subscribed? Verify”: links a web / SMS / USSD plan by a code to that number</text>
+
+  <!-- SERVER -->
+  <rect x="700" y="170" width="600" height="650" rx="22" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="724" y="204" class="h" fill="#1e3a8a">🖥️ Server (Node / Express) — Render</text>
+  <text x="724" y="226" class="m">osudsheba.onrender.com · Firebase Admin · refuses unsafe settings when live</text>
+
+  <rect x="720" y="240" width="560" height="160" rx="12" fill="#fff" stroke="#bfdbfe"/>
+  <text x="736" y="263" class="h2">For the app (needs Firebase sign-in token)</text>
+  <text x="736" y="288" class="mono">GET    /subscription/status          ④</text>
+  <text x="736" y="310" class="mono">POST   /subscription/otp/request · /otp/verify</text>
+  <text x="736" y="332" class="mono">POST   /subscription/unsubscribe</text>
+  <text x="736" y="354" class="mono">DELETE /subscription/account         ⑩</text>
+  <text x="736" y="376" class="mono">POST   /family/remind                ⑧</text>
+
+  <rect x="720" y="412" width="560" height="134" rx="12" fill="#fff" stroke="#bfdbfe"/>
+  <text x="736" y="435" class="h2">For the website (no sign-in; limits per phone number)</text>
+  <text x="736" y="460" class="mono">POST /web-subscription/otp/request    ①②</text>
+  <text x="736" y="482" class="mono">POST /web-subscription/otp/verify     ①</text>
+  <text x="736" y="504" class="mono">POST /web-subscription/status</text>
+  <text x="736" y="526" class="mono">GET  /web-subscription/download-check · /app-info</text>
+
+  <rect x="720" y="558" width="272" height="94" rx="12" fill="#fff" stroke="#bfdbfe"/>
+  <text x="736" y="581" class="h2">Public</text>
+  <text x="736" y="606" class="mono">GET /app/version   ⑨</text>
+  <text x="736" y="628" class="mono">GET /health</text>
+
+  <rect x="1008" y="558" width="272" height="94" rx="12" fill="#fff" stroke="#bfdbfe"/>
+  <text x="1024" y="581" class="h2">From AppsPro (signed)</text>
+  <text x="1024" y="606" class="mono">POST /webhooks/appspro ⑤</text>
+  <text x="1024" y="628" class="m">charges, renewals, cancels</text>
+
+  <rect x="720" y="664" width="560" height="140" rx="12" fill="#fff" stroke="#bfdbfe"/>
+  <text x="736" y="687" class="h2">Inside</text>
+  <text x="736" y="711" class="s">• Subscription store → Firestore subscriptions/{uid}</text>
+  <text x="736" y="733" class="s">• Re-checks active plans with AppsPro every 6 h; asks AppsPro for verified</text>
+  <text x="748" y="753" class="s">numbers it has no record of (web / SMS / USSD plans)</text>
+  <text x="736" y="775" class="s">• Download pass: signed 24-hour token · push via Firebase Messaging</text>
+  <text x="736" y="796" class="m">Never on Render: 000000 test code, test sign-in, JSON-file fallback</text>
+
+  <!-- WEBSITE -->
+  <rect x="1380" y="170" width="580" height="400" rx="22" fill="#f5f3ff" stroke="#6d28d9" stroke-width="2"/>
+  <text x="1404" y="204" class="h" fill="#4c1d95">🌐 Website (Next.js) — Vercel</text>
+  <text x="1404" y="226" class="m">osudsheba.vercel.app · deploys on every push to main</text>
+
+  <rect x="1400" y="240" width="540" height="64" rx="12" fill="#fff" stroke="#ddd6fe"/>
+  <text x="1416" y="263" class="h2">Pages</text>
+  <text x="1416" y="287" class="s">Home (real app screens) · Features · Subscribe · Download · FAQ · Privacy · Terms</text>
+
+  <rect x="1400" y="316" width="540" height="122" rx="12" fill="#fff" stroke="#ddd6fe"/>
+  <text x="1416" y="339" class="h2">API routes (pass requests to the server)</text>
+  <text x="1416" y="364" class="mono">/api/subscription/request-otp   ①②  (sets pass if subscribed)</text>
+  <text x="1416" y="386" class="mono">/api/subscription/verify-otp    ①   (sets pass)</text>
+  <text x="1416" y="408" class="mono">/api/subscription/status · /download (pass checked)</text>
+  <text x="1416" y="428" class="m">No pass → /download is locked and sends you to Subscribe</text>
+
+  <rect x="1400" y="450" width="540" height="104" rx="12" fill="#fff" stroke="#ddd6fe"/>
+  <text x="1416" y="473" class="h2">🍪 Download pass</text>
+  <text x="1416" y="497" class="s">Cookie osudsheba_download_token · signed by the server · 24 hours</text>
+  <text x="1416" y="519" class="s">Given after the SMS code, or at once to an already-subscribed number</text>
+  <text x="1416" y="541" class="m">The app still checks the subscription itself</text>
+
+  <!-- GitHub -->
+  <rect x="1380" y="610" width="580" height="96" rx="18" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
+  <text x="1404" y="640" class="h2">📦 GitHub Releases (fahim0huq/osudsheba-web)</text>
+  <text x="1404" y="664" class="mono">releases/latest/download/OsudSheba-v1.0.0.apk</text>
+  <text x="1404" y="688" class="m">Signed APK 1.0.2 · served by the website's Download button ②</text>
+
+  <!-- Release note -->
+  <rect x="1380" y="724" width="580" height="96" rx="18" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+  <text x="1404" y="752" class="h2" fill="#92400e">🔁 Releasing a new version ⑨</text>
+  <text x="1404" y="776" class="s">1. Build signed APK  2. Upload to a new GitHub release</text>
+  <text x="1404" y="798" class="s">3. Raise latestBuild in server/app-version.json and push</text>
+
+  <!-- EXTERNAL: Firebase -->
+  <rect x="40" y="860" width="900" height="160" rx="22" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+  <text x="64" y="892" class="h" fill="#9a3412">🔥 Firebase</text>
+  <text x="196" y="892" class="m">Google · osudsheba-7b88a</text>
+  <rect x="60" y="906" width="230" height="98" rx="12" fill="#fff" stroke="#fed7aa"/>
+  <text x="76" y="930" class="h2">Authentication ③</text>
+  <text x="76" y="954" class="s">Phone (SMS code)</text>
+  <text x="76" y="975" class="s">Google · Email</text>
+  <text x="76" y="995" class="m">Phone codes need Blaze plan</text>
+  <rect x="306" y="906" width="334" height="98" rx="12" fill="#fff" stroke="#fed7aa"/>
+  <text x="322" y="930" class="h2">Cloud Firestore ⑦⑧</text>
+  <text x="322" y="954" class="s">asia-south1 (Mumbai)</text>
+  <text x="322" y="975" class="s">Security rules: deny unless allowed</text>
+  <text x="322" y="995" class="m">Schema below</text>
+  <rect x="656" y="906" width="268" height="98" rx="12" fill="#fff" stroke="#fed7aa"/>
+  <text x="672" y="930" class="h2">Cloud Messaging ⑧</text>
+  <text x="672" y="954" class="s">Push “Send reminder”</text>
+  <text x="672" y="975" class="s">to the patient's phones</text>
+  <text x="672" y="995" class="m">Tokens in devices/{token}</text>
+
+  <!-- EXTERNAL: AppsPro / BDApps -->
+  <rect x="980" y="860" width="500" height="160" rx="22" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+  <text x="1004" y="892" class="h" fill="#115e59">💳 AppsPro → BDApps</text>
+  <text x="1004" y="918" class="s">api.appspro.dev (secret key on the server only)</text>
+  <text x="1004" y="944" class="s">• Request / verify SMS code (OTP)</text>
+  <text x="1004" y="966" class="s">• Subscription status by phone · unsubscribe</text>
+  <text x="1004" y="988" class="s">• Signed webhooks for charges and cancels ⑤</text>
+  <text x="1004" y="1008" class="m">Daily Tk 2 + VAT, SD, SC</text>
+
+  <!-- EXTERNAL: Operators -->
+  <rect x="1540" y="860" width="420" height="160" rx="22" fill="#fdf2f8" stroke="#be185d" stroke-width="2"/>
+  <text x="1564" y="892" class="h" fill="#9d174d">📶 Mobile operators</text>
+  <text x="1564" y="918" class="s">Robi (018) · Cirkle (016)</text>
+  <text x="1564" y="944" class="s">• Texts the code · charges the balance</text>
+  <text x="1564" y="966" class="s">• SMS START / STOP osudshebaa → 21213</text>
+  <text x="1564" y="988" class="s">• USSD *213*92299#</text>
+  <text x="1564" y="1008" class="m">Subscribing by SMS / USSD skips the website</text>
+
+  <!-- CONNECTORS -->
+  <!-- App <-> Server -->
+  <path class="ln" d="M620,330 H698" marker-end="url(#a)" marker-start="url(#a)"/>
+  <rect x="628" y="290" width="64" height="30" rx="8" fill="#fff" stroke="#d1d5db"/>
+  <text x="660" y="310" text-anchor="middle" class="lbl">④⑧⑨⑩</text>
+  <!-- Website <-> Server -->
+  <path class="ln" d="M1380,380 H1302" marker-end="url(#a)" marker-start="url(#a)"/>
+  <rect x="1308" y="340" width="66" height="30" rx="8" fill="#fff" stroke="#d1d5db"/>
+  <text x="1341" y="360" text-anchor="middle" class="lbl">①②</text>
+  <!-- Website -> GitHub -->
+  <path class="ln" d="M1670,570 V608" marker-end="url(#a)"/>
+  <text x="1682" y="595" class="lbl">② with pass</text>
+  <!-- App -> Auth -->
+  <path class="ln" d="M175,820 V904" marker-end="url(#a)" marker-start="url(#a)"/>
+  <text x="185" y="848" class="lbl">③ sign in</text>
+  <!-- App <-> Firestore -->
+  <path class="ln" d="M470,820 V904" marker-end="url(#a)" marker-start="url(#a)"/>
+  <text x="480" y="848" class="lbl">⑦ backup · ⑧ family</text>
+  <!-- Server -> Firestore -->
+  <path class="ln" d="M740,820 V838 H610 V904" marker-end="url(#a)"/>
+  <text x="622" y="856" class="lbl">subscriptions</text>
+  <!-- Server -> FCM -->
+  <path class="ln" d="M860,820 V904" marker-end="url(#a)"/>
+  <text x="870" y="856" class="lbl">push</text>
+  <!-- Server <-> AppsPro -->
+  <path class="ln" d="M1100,820 V858" marker-end="url(#a)"/>
+  <text x="1012" y="846" class="lbl">①④ OTP · status</text>
+  <path class="ln" d="M1240,858 V822" marker-end="url(#a)"/>
+  <text x="1250" y="846" class="lbl">⑤ webhooks</text>
+  <!-- AppsPro <-> Operators -->
+  <path class="ln" d="M1480,940 H1538" marker-end="url(#a)" marker-start="url(#a)"/>
+
+  <!-- DATABASE SCHEMA -->
+  <text x="40" y="1068" font-size="22" font-weight="700" fill="#9a3412">🗄️ Cloud Firestore — collections and fields</text>
+  <text x="560" y="1068" class="s">Grey line = who writes it. Everything else is denied by the security rules.</text>
+
+  <!-- Row 1 -->
+  <g>
+    <rect x="40" y="1084" width="368" height="196" rx="14" fill="#fff" stroke="#fdba74"/>
+    <text x="56" y="1108" class="mono" font-weight="700">users/{uid}/medicines/{id}</text>
+    <text x="56" y="1128" class="m">App (backup on) · approved family can read</text>
+    <text x="56" y="1154" class="mono">name · strength · form · dose</text>
+    <text x="56" y="1176" class="mono">times[] · slots[] (morning_after…)</text>
+    <text x="56" y="1198" class="mono">mealRelation · instruction</text>
+    <text x="56" y="1220" class="mono">startDate · endDate · status</text>
+    <text x="56" y="1242" class="mono">stockCount · stockSetAt</text>
+    <text x="56" y="1264" class="mono">syncUpdatedAt · deleted (sync)</text>
+  </g>
+  <g>
+    <rect x="428" y="1084" width="368" height="196" rx="14" fill="#fff" stroke="#fdba74"/>
+    <text x="444" y="1108" class="mono" font-weight="700">users/{uid}/doseLogs/{id}</text>
+    <text x="444" y="1128" class="m">App (backup on) · approved family can read</text>
+    <text x="444" y="1154" class="mono">medicineId · medicineName</text>
+    <text x="444" y="1176" class="mono">scheduledDate · scheduledTime</text>
+    <text x="444" y="1198" class="mono">actualTime · note</text>
+    <text x="444" y="1220" class="mono">status: taken / skipped /</text>
+    <text x="444" y="1242" class="mono">        missed / snoozed</text>
+    <text x="444" y="1264" class="mono">syncUpdatedAt · deleted (sync)</text>
+  </g>
+  <g>
+    <rect x="816" y="1084" width="368" height="196" rx="14" fill="#fff" stroke="#93c5fd"/>
+    <text x="832" y="1108" class="mono" font-weight="700">subscriptions/{uid}</text>
+    <text x="832" y="1128" class="m">Server only · website plans use web_{phone}</text>
+    <text x="832" y="1154" class="mono">status · entitlementActive</text>
+    <text x="832" y="1176" class="mono">phone · phoneMasked</text>
+    <text x="832" y="1198" class="mono">appsproSubscriberId</text>
+    <text x="832" y="1220" class="mono">frequency (daily)</text>
+    <text x="832" y="1242" class="mono">subscribedAt · cancelledAt</text>
+    <text x="832" y="1264" class="mono">lastVerifiedAt (6-hour re-check)</text>
+  </g>
+  <g>
+    <rect x="1204" y="1084" width="368" height="196" rx="14" fill="#fff" stroke="#fdba74"/>
+    <text x="1220" y="1108" class="mono" font-weight="700">invites/{code}</text>
+    <text x="1220" y="1128" class="m">Patient's app · readable only by its code</text>
+    <text x="1220" y="1154" class="mono">patientUid · patientName</text>
+    <text x="1220" y="1176" class="mono">createdAt · expiresAt</text>
+    <text x="1220" y="1214" class="s">The patient shares the 8-character</text>
+    <text x="1220" y="1236" class="s">code; the family member enters it</text>
+    <text x="1220" y="1258" class="s">and waits for approval.</text>
+  </g>
+  <g>
+    <rect x="1592" y="1084" width="368" height="196" rx="14" fill="#fff" stroke="#93c5fd"/>
+    <text x="1608" y="1108" class="mono" font-weight="700">appspro_webhook_events/{id}</text>
+    <text x="1608" y="1128" class="m">Server only</text>
+    <text x="1608" y="1154" class="s">One record per AppsPro event</text>
+    <text x="1608" y="1176" class="s">and whether it was applied.</text>
+    <text x="1608" y="1214" class="s">Stops the same charge or cancel</text>
+    <text x="1608" y="1236" class="s">from being applied twice; a failed</text>
+    <text x="1608" y="1258" class="s">one is applied when AppsPro retries.</text>
+  </g>
+
+  <!-- Row 2 -->
+  <g>
+    <rect x="40" y="1298" width="368" height="168" rx="14" fill="#fff" stroke="#fdba74"/>
+    <text x="56" y="1322" class="mono" font-weight="700">users/{patient}/family/{caregiver}</text>
+    <text x="56" y="1342" class="m">Family member asks · patient approves</text>
+    <text x="56" y="1368" class="mono">caregiverName · phone</text>
+    <text x="56" y="1390" class="mono">status: pending / active</text>
+    <text x="56" y="1412" class="mono">requestedAt · approvedAt</text>
+    <text x="56" y="1446" class="m">Active = may read medicines + doseLogs</text>
+  </g>
+  <g>
+    <rect x="428" y="1298" width="368" height="168" rx="14" fill="#fff" stroke="#fdba74"/>
+    <text x="444" y="1322" class="mono" font-weight="700">users/{uid}/caring/{patient}</text>
+    <text x="444" y="1342" class="m">Family member's own list</text>
+    <text x="444" y="1368" class="mono">patientName · phone</text>
+    <text x="444" y="1390" class="mono">addedAt</text>
+    <text x="444" y="1446" class="m">One account can be patient and family</text>
+  </g>
+  <g>
+    <rect x="816" y="1298" width="368" height="168" rx="14" fill="#fff" stroke="#fdba74"/>
+    <text x="832" y="1322" class="mono" font-weight="700">users/{patient}/nudges/{id}</text>
+    <text x="832" y="1342" class="m">Server (POST /family/remind) · patient reads</text>
+    <text x="832" y="1368" class="mono">fromUid · fromName</text>
+    <text x="832" y="1390" class="mono">message · sentAt</text>
+    <text x="832" y="1446" class="m">Shown as a banner on the patient's Home</text>
+  </g>
+  <g>
+    <rect x="1204" y="1298" width="368" height="168" rx="14" fill="#fff" stroke="#fdba74"/>
+    <text x="1220" y="1322" class="mono" font-weight="700">users/{uid}/devices/{token}</text>
+    <text x="1220" y="1342" class="m">App · read by the server to send push</text>
+    <text x="1220" y="1368" class="mono">platform · updatedAt</text>
+    <text x="1220" y="1446" class="m">Firebase Messaging token per phone</text>
+  </g>
+  <g>
+    <rect x="1592" y="1298" width="368" height="168" rx="14" fill="#ecfdf5" stroke="#6ee7b7"/>
+    <text x="1608" y="1322" class="h2">Delete account ⑩ removes</text>
+    <text x="1608" y="1348" class="s">users/{uid} and everything under it,</text>
+    <text x="1608" y="1370" class="s">subscriptions/{uid}, the AppsPro</text>
+    <text x="1608" y="1392" class="s">subscriber record, then the sign-in.</text>
+    <text x="1608" y="1428" class="m">Data only on the phone goes when</text>
+    <text x="1608" y="1448" class="m">the app is uninstalled.</text>
+  </g>
+
+  <!-- FLOWS LEGEND -->
+  <rect x="40" y="1488" width="1920" height="212" rx="18" fill="#fff" stroke="#d1d5db"/>
+  <text x="64" y="1520" font-size="20" font-weight="700" fill="#111827">Flows</text>
+  <g class="s">
+    <text x="64" y="1550">① <tspan font-weight="700">Subscribe on the website:</tspan> number → server → AppsPro texts a code → code verified → plan saved → download pass</text>
+    <text x="64" y="1578">② <tspan font-weight="700">Already subscribed:</tspan> number recognised → download pass at once, no code, no charge → APK from GitHub</text>
+    <text x="64" y="1606">③ <tspan font-weight="700">Sign in to the app:</tspan> phone code, Google or email through Firebase Authentication</text>
+    <text x="64" y="1634">④ <tspan font-weight="700">App checks the plan:</tspan> status by account, or by verified number (web / SMS / USSD plans) → cached on the phone</text>
+    <text x="64" y="1662">⑤ <tspan font-weight="700">Billing events:</tspan> AppsPro webhooks (charged, renewed, cancelled) update subscriptions/{uid}</text>
+    <text x="1000" y="1550">⑥ <tspan font-weight="700">Alarms:</tspan> set on the phone from medicines + meal times; ring offline, even if the plan lapses</text>
+    <text x="1000" y="1578">⑦ <tspan font-weight="700">Backup (optional):</tspan> medicines + dose logs sync both ways with the user's own account</text>
+    <text x="1000" y="1606">⑧ <tspan font-weight="700">Family:</tspan> invite code → approval → family reads doses · “Send reminder” → nudge + push</text>
+    <text x="1000" y="1634">⑨ <tspan font-weight="700">Updates:</tspan> app reads /app/version on start → card → website download page</text>
+    <text x="1000" y="1662">⑩ <tspan font-weight="700">Delete account:</tspan> server removes cloud data and subscription, app signs out</text>
+  </g>
+  <text x="64" y="1690" class="m">Generated from the code on 29 Nov 2026 (app 1.0.2 build 3). Prescription and medicine photos never leave the phone.</text>
+</svg>

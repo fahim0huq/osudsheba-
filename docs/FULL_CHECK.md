@@ -99,11 +99,12 @@ Run in `E:\bdapps\osudsheba web`:
   `/robots.txt`, `/sitemap.xml`.
 - Download gate: `GET /api/subscription/download` without a pass → redirect to
   `/subscribe?error=subscription_required`.
-- Latest GitHub release (`/repos/fahim0huq/osudsheba-web/releases/latest`) has
-  `OsudSheba-v1.0.0.apk`; its size matches the signed APK in `build/release_upload/` and its
-  version matches `server/app-version.json`.
-- `https://github.com/fahim0huq/osudsheba-web/releases/latest/download/OsudSheba-v1.0.0.apk`
-  → 200 after redirects.
+- Latest GitHub release (`/repos/fahim0huq/osudsheba-web/releases/latest`) has exactly one
+  `.apk`, named after its version (e.g. `OsudSheba-1.0.2.apk`); the website serves whichever
+  `.apk` the newest release holds. Download it and check with `aapt2 dump badging` that
+  versionName/versionCode match `server/app-version.json`, and that its size matches the
+  signed APK in `build/release_upload/`.
+- With a download pass, `/api/subscription/download` redirects to that release asset.
 - Firestore rules end with a deny-all catch (`match /{document=**}` → `if false`).
 - Secrets scan of both repos (tracked files only): no `.env`, keystores, service-account JSON,
   `firebase_options.dart`, `google-services.json`, private keys, Google API keys or live tokens.

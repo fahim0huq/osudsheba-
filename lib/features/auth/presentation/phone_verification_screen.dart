@@ -7,6 +7,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/services/mock_data_service.dart';
 import '../../../core/services/auth_service.dart';
+import '../../../core/services/phone_sign_in_service.dart';
 import '../../../shared/widgets/app_primary_button.dart';
 import '../../../shared/widgets/fade_slide_in.dart';
 
@@ -30,6 +31,10 @@ class _PhoneVerificationScreenState extends ConsumerState<PhoneVerificationScree
   bool _isLoading = false;
   String? _errorMessage;
 
+  /// Set when the operator texted its subscription code (a new subscriber): entering it signs
+  /// in AND subscribes. Null when the number is already subscribed and a Firebase code is used.
+  String? _operatorRef;
+
   Timer? _timer;
   int _countdown = 30;
 
@@ -49,7 +54,8 @@ class _PhoneVerificationScreenState extends ConsumerState<PhoneVerificationScree
   void _startTimer() {
     _timer?.cancel();
     setState(() {
-      _countdown = 30;
+      // The operator allows a new code after 2 minutes; Firebase after 30 seconds.
+      _countdown = _operatorRef != null ? 120 : 30;
     });
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (_countdown > 0) {
@@ -99,7 +105,7 @@ class _PhoneVerificationScreenState extends ConsumerState<PhoneVerificationScree
       digits = digits.substring(1);
     }
 
-    // Must be exactly 10 digits and start with 18 (Robi) or 16 (Airtel)
+    // Must be exactly 10 digits and start with 18 (Robi) or 16 (Cirkle)
     if (digits.length != 10 || (!digits.startsWith('18') && !digits.startsWith('16'))) {
       return null;
     }
@@ -119,15 +125,15 @@ class _PhoneVerificationScreenState extends ConsumerState<PhoneVerificationScree
     if (formattedNumber == null) {
       setState(() {
         _errorMessage = ref.read(appSettingsProvider).language == 'bn'
-            ? 'শুধুমাত্র রবি এবং এয়ারটেল নাম্বার সমর্থিত।'
-            : 'Only Robi and Airtel numbers are supported.';
+            ? 'শুধুমাত্র রবি এবং সার্কেল নাম্বার সমর্থিত।'
+            : 'Only Robi and Cirkle numbers are supported.';
         _isLoading = false;
       });
       return;
     }
 
     try {
-      await ref.read(authServiceProvider).sendPhoneVerification(formattedNumber);
+      await _startSignIn(formattedNumber);
       setState(() {
         _currentStep = PhoneVerificationStep.otpInput;
       });
@@ -146,6 +152,21 @@ class _PhoneVerificationScreenState extends ConsumerState<PhoneVerificationScree
     }
   }
 
+  /// Asks the server how this number is confirmed: the operator's subscription code (new
+  /// subscriber) or a Firebase code (already subscribed), and sends that code.
+  Future<void> _startSignIn(String internationalNumber) async {
+    final how = await ref.read(phoneSignInServiceProvider).start(internationalNumber);
+    if (how is OperatorCode) {
+      _operatorRef = how.referenceNo;
+    } else {
+      _operatorRef = null;
+      await ref.read(authServiceProvider).sendPhoneVerification(internationalNumber);
+    }
+    for (final c in _otpControllers) {
+      c.clear();
+    }
+  }
+
   Future<void> _resendCode() async {
     setState(() {
       _isLoading = true;
@@ -156,15 +177,15 @@ class _PhoneVerificationScreenState extends ConsumerState<PhoneVerificationScree
     if (formattedNumber == null) {
       setState(() {
         _errorMessage = ref.read(appSettingsProvider).language == 'bn'
-            ? 'শুধুমাত্র রবি এবং এয়ারটেল নাম্বার সমর্থিত।'
-            : 'Only Robi and Airtel numbers are supported.';
+            ? 'শুধুমাত্র রবি এবং সার্কেল নাম্বার সমর্থিত।'
+            : 'Only Robi and Cirkle numbers are supported.';
         _isLoading = false;
       });
       return;
     }
 
     try {
-      await ref.read(authServiceProvider).sendPhoneVerification(formattedNumber);
+      await _startSignIn(formattedNumber);
       _startTimer();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -201,7 +222,13 @@ class _PhoneVerificationScreenState extends ConsumerState<PhoneVerificationScree
     });
 
     try {
-      await ref.read(authServiceProvider).verifyPhoneOtp(code);
+      final reference = _operatorRef;
+      if (reference != null) {
+        // Signs in to the account for this number and starts the subscription, in one step.
+        await ref.read(phoneSignInServiceProvider).verifyOperatorCode(reference, code);
+      } else {
+        await ref.read(authServiceProvider).verifyPhoneOtp(code);
+      }
       if (mounted) {
         context.go('/');
       }
@@ -220,6 +247,23 @@ class _PhoneVerificationScreenState extends ConsumerState<PhoneVerificationScree
   }
 
   String _getLocalizedError(String error, String lang) {
+    final bn = lang == 'bn';
+    final code = RegExp(r'PhoneSignInException\((\w+)\)').firstMatch(error)?.group(1);
+    if (code != null) {
+      return switch (code) {
+        'WRONG_CODE' => bn ? 'কোডটি সঠিক নয়। আবার দেখে লিখুন।' : 'That code is not right. Please check and try again.',
+        'CODE_EXPIRED' => bn ? 'কোডের মেয়াদ শেষ। নতুন কোড নিন।' : 'This code has expired. Please ask for a new one.',
+        'TOO_MANY_TRIES' => bn ? 'অনেকবার ভুল হয়েছে। নতুন কোড নিন।' : 'Too many wrong codes. Please ask for a new one.',
+        'TOO_MANY_CODES' || 'DAILY_CAP' =>
+          bn ? 'অনেকবার কোড চাওয়া হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।' : 'Too many codes asked for. Please try again later.',
+        'UNSUPPORTED_NUMBER' => bn ? 'শুধু রবি (০১৮) ও সার্কেল (০১৬) নম্বর চলবে।' : 'Only Robi (018) and Cirkle (016) numbers work.',
+        'NOT_SUBSCRIBED' => bn
+            ? 'সাবস্ক্রিপশন চালু করা যায়নি। অপারেটরের সাথে যোগাযোগ করুন।'
+            : 'The subscription could not be started. Please check with your operator.',
+        'NETWORK' => AppStrings.get('auth_error_network', lang),
+        _ => bn ? 'কোড পাঠানো বা যাচাই করা যায়নি। আবার চেষ্টা করুন।' : 'Could not send or check the code. Please try again.',
+      };
+    }
     if (error.contains('Bangladesh phone number') || error.contains('invalid phone number')) {
       return AppStrings.get('phone_invalid', lang);
     }
@@ -363,8 +407,8 @@ class _PhoneVerificationScreenState extends ConsumerState<PhoneVerificationScree
                 final formatted = _validateAndFormatNumber(value);
                 if (formatted == null) {
                   return lang == 'bn'
-                      ? 'শুধুমাত্র রবি এবং এয়ারটেল নাম্বার সমর্থিত।'
-                      : 'Only Robi and Airtel numbers are supported.';
+                      ? 'শুধুমাত্র রবি এবং সার্কেল নাম্বার সমর্থিত।'
+                      : 'Only Robi and Cirkle numbers are supported.';
                 }
                 return null;
               },
@@ -420,6 +464,24 @@ class _PhoneVerificationScreenState extends ConsumerState<PhoneVerificationScree
             fontSize: 14.0,
           ),
         ),
+        if (_operatorRef != null) ...[
+          const SizedBox(height: 14.0),
+          // New subscriber: this code also starts the paid subscription. Say so plainly.
+          Container(
+            padding: const EdgeInsets.all(12.0),
+            decoration: BoxDecoration(
+              color: AppColors.primaryLight,
+              borderRadius: BorderRadius.circular(12.0),
+              border: Border.all(color: AppColors.softGreen),
+            ),
+            child: Text(
+              lang == 'bn'
+                  ? 'এই কোড দিলে সাইন ইন হবে এবং ওষুধসেবা সাবস্ক্রিপশন চালু হবে: দৈনিক ৳২ (+ভ্যাট, এসডি, এসসি), মোবাইল ব্যালেন্স থেকে। যেকোনো সময় বন্ধ করা যায়।'
+                  : 'Entering this code signs you in and starts your OsudSheba subscription: ৳2 a day (+VAT, SD, SC) from your mobile balance. Stop any time.',
+              style: const TextStyle(fontSize: 13.5, height: 1.35, color: AppColors.textPrimary),
+            ),
+          ),
+        ],
         const SizedBox(height: 20.0),
 
         if (_errorMessage != null) ...[

@@ -57,3 +57,6 @@ android/app/google-services.json
 
 # Server local-fallback data (subscriptions, webhook events): written at runtime, may hold phone numbers
 server/data/*.json
+
+# Release APKs (uploaded to GitHub releases, never committed)
+release/

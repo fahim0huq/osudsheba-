@@ -21,7 +21,9 @@ const Duration kDueEarly = Duration(minutes: 30);
 const Duration kMissedAfter = Duration(minutes: 60);
 
 /// Every dose due on [now]'s day, sorted by time, with its state. Doses scheduled before
-/// the medicine was added are left out (they were never expected).
+/// the medicine was added are left out (they were never expected) unless something was
+/// recorded for them: a medicine added at 10 PM whose 9:30 PM dose was then marked taken
+/// showed "No doses today" and "Taken today 0/0" although the person's own Home showed it.
 List<DayDose> dosesForDay({required List<Medicine> medicines, required List<DoseLog> logs, required DateTime now}) {
   final out = <DayDose>[];
   for (final med in medicines) {
@@ -31,13 +33,17 @@ List<DayDose> dosesForDay({required List<Medicine> medicines, required List<Dose
       if (t == null) continue;
       final at = DateTime(now.year, now.month, now.day, t.hour, t.minute);
       final since = med.createdAt;
-      if (since != null && at.isBefore(since)) continue;
+      if (since != null && at.isBefore(since) && !_recorded(med, raw, logs, now)) continue;
       out.add(DayDose(med, formatTimeOfDay(t.hour, t.minute), at, _state(med, raw, at, logs, now)));
     }
   }
   out.sort((a, b) => a.at.compareTo(b.at));
   return out;
 }
+
+/// Anything recorded for this dose (taken, skipped, missed or snoozed).
+bool _recorded(Medicine med, String slot, List<DoseLog> logs, DateTime now) =>
+    hasDoseLog(logs, med.id, slot, now, statuses: const {'taken', 'late', 'skipped', 'missed', 'snoozed'});
 
 DoseState _state(Medicine med, String slot, DateTime at, List<DoseLog> logs, DateTime now) {
   bool logged(Set<String> statuses) => hasDoseLog(logs, med.id, slot, now, statuses: statuses);

@@ -51,6 +51,18 @@ void main() {
       ]);
     });
 
+    test('medicine added after a dose time: shown once that dose is recorded', () {
+      final late = DateTime(2026, 11, 18, 22, 10); // added at 10:10 PM
+      final at = DateTime(2026, 11, 18, 22, 20);
+      final doses = dosesForDay(
+        medicines: [med('a', ['08:30 AM', '09:30 PM'], createdAt: late)],
+        logs: [log('a', '09:30 PM', 'taken', at)],
+        now: at,
+      );
+      expect([for (final d in doses) '${d.slot} ${d.state.name}'], ['09:30 PM taken'],
+          reason: '8:30 AM was before it was added and nothing was recorded: still left out');
+    });
+
     test('a dose becomes "due now" 30 minutes early', () {
       final doses = dosesForDay(medicines: [med('a', ['02:40 PM'])], logs: [], now: now);
       expect(doses.single.state, DoseState.dueNow);

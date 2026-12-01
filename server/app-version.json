@@ -1,8 +1,8 @@
 {
-  "latestVersion": "1.0.5",
-  "latestBuild": 6,
+  "latestVersion": "1.0.6",
+  "latestBuild": 7,
   "minimumBuild": 1,
   "downloadUrl": "https://osudsheba.vercel.app/download",
-  "notesEn": "Family view shows every dose taken today, also for a medicine added later in the day. Includes the alarm fixes of 1.0.4.",
-  "notesBn": "পরিবারের দেখায় আজ খাওয়া সব ওষুধ দেখাবে, দিনের পরে যোগ করা ওষুধেরও। ১.০.৪-এর অ্যালার্মের সমাধানও আছে।"
+  "notesEn": "The alarm can now open by itself even while you use the phone: turn on \"Appear on top\" in Reminder settings, Phone settings for alarms.",
+  "notesBn": "ফোন ব্যবহারের সময়ও অ্যালার্ম নিজে থেকে খুলতে পারবে: রিমাইন্ডার সেটিংসে \"অ্যালার্মের জন্য ফোনের সেটিংস\" থেকে \"অন্য অ্যাপের উপরে দেখানো\" চালু করুন।"
 }

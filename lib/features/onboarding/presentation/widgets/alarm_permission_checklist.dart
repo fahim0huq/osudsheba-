@@ -41,6 +41,9 @@ class _AlarmPermissionChecklistState extends ConsumerState<AlarmPermissionCheckl
         AlarmPermission.fullScreen => bn
             ? ('পুরো স্ক্রিনে অ্যালার্ম', 'লক স্ক্রিনেও বড় করে দেখাবে')
             : ('Full-screen alarm', 'Shows big, even on the lock screen'),
+        AlarmPermission.overlay => bn
+            ? ('অন্য অ্যাপের উপরে দেখানো (প্রস্তাবিত)', 'ফোন ব্যবহারের সময়ও অ্যালার্ম নিজে থেকে পুরো স্ক্রিনে খুলবে')
+            : ('Appear on top (recommended)', 'The alarm opens full screen by itself even while you use the phone'),
         AlarmPermission.battery => bn
             ? ('ব্যাটারি: Unrestricted (প্রস্তাবিত)', '"Battery" খুলে "Unrestricted" বেছে নিন, যাতে ফোন অ্যালার্ম বন্ধ না করে')
             : ('Battery: Unrestricted (recommended)', 'Open "Battery" and choose "Unrestricted" so the phone never stops alarms'),

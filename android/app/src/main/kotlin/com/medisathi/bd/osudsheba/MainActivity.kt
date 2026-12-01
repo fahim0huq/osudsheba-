@@ -79,6 +79,7 @@ class MainActivity : FlutterActivity() {
                             "exactAlarms" to (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || am.canScheduleExactAlarms()),
                             "fullScreen" to (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE || nm.canUseFullScreenIntent()),
                             "battery" to pm.isIgnoringBatteryOptimizations(packageName),
+                            "overlay" to (Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.canDrawOverlays(this)),
                         ))
                     }
                     // Opens the phone's own page for one of those settings.
@@ -91,6 +92,8 @@ class MainActivity : FlutterActivity() {
                                 Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, pkg) else null
                             "fullScreen" -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
                                 Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, pkg) else null
+                            // "Appear on top": the alarm may open while another app is in use.
+                            "overlay" -> Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, pkg)
                             // App info: Battery -> Unrestricted (no special permission needed).
                             "battery" -> Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg)
                             else -> null
@@ -103,6 +106,26 @@ class MainActivity : FlutterActivity() {
                             startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                             result.success(false)
                         }
+                    }
+                    // Dose times at which the alarm screen opens while the phone is in use
+                    // (see AlarmLaunch.kt).
+                    "syncAlarmLaunches" -> {
+                        @Suppress("UNCHECKED_CAST")
+                        AlarmLaunches.sync(applicationContext, (call.arguments as? List<Map<*, *>>) ?: emptyList())
+                        result.success(null)
+                    }
+                    "addAlarmLaunch" -> {
+                        val m = call.arguments as Map<*, *>
+                        AlarmLaunches.add(applicationContext, (m["id"] as Number).toInt(), (m["at"] as Number).toLong(), m["payload"] as String)
+                        result.success(null)
+                    }
+                    "removeAlarmLaunch" -> {
+                        AlarmLaunches.remove(applicationContext, (call.arguments as Number).toInt())
+                        result.success(null)
+                    }
+                    "clearAlarmLaunches" -> {
+                        AlarmLaunches.clearAll(applicationContext)
+                        result.success(null)
                     }
                     else -> result.notImplemented()
                 }

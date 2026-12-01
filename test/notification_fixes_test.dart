@@ -1,5 +1,5 @@
 // The alarm rebuild and dose dates: late-night doses filed under the day they were due, the
-// test alarm kept through rebuilds, a month of alarms for courses, and alarm text that
+// snoozes kept through rebuilds, a month of alarms for courses, and alarm text that
 // names the medicines actually due that day.
 import 'dart:convert';
 import 'package:flutter/services.dart';
@@ -100,9 +100,8 @@ void main() {
   });
 
   group('alarm rebuild', () {
-    test('keeps a pending test alarm (and snoozes), clears the rest', () async {
+    test('keeps pending snoozes, clears the rest', () async {
       pending = [
-        {'id': NotificationService.testAlarmId, 'title': 'Test alarm', 'body': '', 'payload': jsonEncode({'isTest': true})},
         {'id': 7, 'title': 'snooze', 'body': '', 'payload': jsonEncode({'isSnooze': true})},
         {'id': 42, 'title': 'daily', 'body': '', 'payload': jsonEncode({'scheduledTime': '08:00 AM'})},
       ];
@@ -169,6 +168,31 @@ void main() {
       expect(cancelled, contains(NotificationService.instance.getTimeSlotNotificationId(slot)));
       expect(scheduled.where((a) => a['id'] == NotificationService.instance.getTimeSlotNotificationId(slot)), hasLength(1),
           reason: 'the daily alarm is rebuilt after clearing');
+    });
+  });
+
+  group('opening the alarm while the phone is in use', () {
+    test('every rebuild sends Android the dose times of the next 3 days, with the alarm payload', () async {
+      final sent = <List<dynamic>>[];
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('com.medisathi.bd.osudsheba/alarm'),
+        (call) async {
+          if (call.method == 'syncAlarmLaunches') sent.add(call.arguments as List<dynamic>);
+          return null;
+        },
+      );
+      addTearDown(() => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(const MethodChannel('com.medisathi.bd.osudsheba/alarm'), null));
+
+      await NotificationService.instance.rescheduleAll([med('a', 'Napa', '11:59 PM')]);
+      final launches = sent.last.cast<Map<dynamic, dynamic>>();
+      expect(launches.length, inInclusiveRange(2, 3), reason: 'one daily alarm, listed for each of the next 3 days');
+      expect(launches.map((l) => l['id']).toSet(), hasLength(launches.length), reason: 'each has its own id');
+      final payload = jsonDecode(launches.first['payload'] as String) as Map<String, dynamic>;
+      expect(payload['scheduledTime'], '11:59 PM');
+      expect(payload['medicineIds'], ['a']);
+      final daily = scheduled.firstWhere((a) => a['matchDateTimeComponents'] != null);
+      expect(launches.first['payload'], daily['payload'], reason: 'opens exactly as tapping the notification would');
     });
   });
 }

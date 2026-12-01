@@ -365,10 +365,12 @@ class NotificationService {
 
   Future<void> _rescheduleNow(List<Medicine> medicines, List<DoseLog> logs) async {
     await _cancelScheduledExceptSnoozes();
+    _launches.clear();
 
     final AppSettings settings = LocalStorageService().getSettings() ?? AppSettings();
     if (!settings.appNotificationsEnabled) {
       await cancelAll(); // includes pending snoozes
+      await _native('clearAlarmLaunches');
       dev.log('NotificationService: Reminders are turned off in settings; no alarms scheduled.');
       return;
     }
@@ -438,6 +440,8 @@ class NotificationService {
       }
     }
     dev.log('NotificationService: Rescheduled $scheduled alarms across ${slots.length} time slots ($horizon days ahead)');
+    // "Notification only" chosen: the alarm screen never opens by itself.
+    await _native('syncAlarmLaunches', settings.fullScreenAlarms ? List.of(_launches) : const []);
     await _scheduleRefillReminders(medicines, logs, settings);
   }
 
@@ -547,6 +551,16 @@ class NotificationService {
 
     final details = _buildAlarmNotificationDetails(ticker: title, lines: lines, summary: summary);
 
+    if (!isSnooze) {
+      // Also opened by the app itself if the phone is in use then (AlarmLaunch.kt). A daily
+      // alarm is listed for each day of the launch window.
+      final until = tz.TZDateTime.now(tz.local).add(launchWindow);
+      for (var at = fireAt; !at.isAfter(until); at = at.add(const Duration(days: 1))) {
+        _launches.add({'id': _stableId('launch|$id|${at.year}-${at.month}-${at.day}'), 'at': at.millisecondsSinceEpoch, 'payload': payload});
+        if (!repeatDaily) break;
+      }
+    }
+
     Future<void> schedule(AndroidScheduleMode mode) => _plugin.zonedSchedule(
           id,
           title,
@@ -582,17 +596,31 @@ class NotificationService {
     dev.log('NotificationService Error: could not schedule $what.');
   }
 
+  /// How far ahead the app tells Android when to open the alarm screen (rebuilt whenever the
+  /// app is opened or a dose is recorded).
+  static const launchWindow = Duration(days: 3);
+
+  /// Dose times collected during a rebuild: {id, at (ms), payload}.
+  final List<Map<String, Object>> _launches = [];
+
+  /// Calls the Android side; does nothing elsewhere (tests, web, iOS).
+  Future<void> _native(String method, [Object? args]) async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+    try {
+      await _alarmChannel.invokeMethod(method, args);
+    } catch (e) {
+      dev.log('NotificationService: $method failed: $e');
+    }
+  }
+
   /// Set when the OS refused exact alarms; reminders may then arrive several minutes late.
   bool exactAlarmsUnavailable = false;
 
-  /// Clears the alarms a rebuild re-creates. Kept: pending snoozes, and the 1-minute test
-  /// alarm (rebuilds run every few minutes and on every return to the app, and used to
-  /// delete a test that was about to ring, so the alarm "did not work").
+  /// Clears the alarms a rebuild re-creates (pending snoozes are kept).
   Future<void> _cancelScheduledExceptSnoozes() async {
     try {
       final pending = await _plugin.pendingNotificationRequests();
       for (final request in pending) {
-        if (request.id == testAlarmId) continue;
         var isSnooze = false;
         final p = request.payload;
         if (p != null) {
@@ -612,6 +640,7 @@ class NotificationService {
   /// Cancel all scheduled alarms in the system
   Future<void> cancelAll() async {
     if (kIsWeb) return;
+    await _native('clearAlarmLaunches');
     try {
       await _plugin.cancelAll();
       dev.log('NotificationService: Cancelled all scheduled notifications');
@@ -662,6 +691,7 @@ class NotificationService {
           await _plugin.cancel(id);
         } catch (_) {}
       }
+      await _native('removeAlarmLaunch', _snoozeNotificationId(timeStr));
       final meds = _lastMeds;
       if (meds == null) return;
       try {
@@ -710,47 +740,24 @@ class NotificationService {
       lang: settings.language,
       isSnooze: true,
     );
+    if (settings.fullScreenAlarms) {
+      await _native('addAlarmLaunch', {
+        'id': _snoozeNotificationId(slot),
+        'at': tz.TZDateTime.now(tz.local).add(Duration(minutes: minutes)).millisecondsSinceEpoch,
+        'payload': jsonEncode({
+          'scheduledTime': slot,
+          'medicineId': medicines.first.id,
+          'medicineIds': medicines.map((m) => m.id).toList(),
+          'isSnooze': true,
+        }),
+      });
+    }
     dev.log('NotificationService: Snooze set for $slot in $minutes minutes');
   }
 
   /// Compatibility wrapper for scheduleSnooze
   Future<void> scheduleSnooze(Medicine medicine, String timeStr, int minutes) async {
     await scheduleSnoozeForTimeGroup(timeStr, [medicine], minutes);
-  }
-
-  /// Schedules a clearly-labelled TEST alarm one minute from now so users and caregivers
-  /// can check that alarms ring on this phone (sound, lock screen, battery settings).
-  /// The test does not reference real medicines and tapping it never records a dose.
-  Future<DateTime> scheduleOneMinuteTestAlarm([List<Medicine> medicines = const []]) async {
-    return _scheduleTestAlarm(const Duration(minutes: 1));
-  }
-
-  static const int testAlarmId = 999999;
-
-  Future<DateTime> _scheduleTestAlarm(Duration delay) async {
-    final scheduledDate = tz.TZDateTime.now(tz.local).add(delay);
-    if (kIsWeb) return scheduledDate;
-    final settings = LocalStorageService().getSettings() ?? AppSettings();
-    final bn = settings.language == 'bn';
-    final details = _buildAlarmNotificationDetails(ticker: 'Test alarm');
-    final payload = jsonEncode({
-      'scheduledTime': formatTimeOfDay(scheduledDate.hour, scheduledDate.minute),
-      'medicineId': '',
-      'medicineIds': <String>[],
-      'isTest': true,
-    });
-    Future<void> schedule(AndroidScheduleMode mode) => _plugin.zonedSchedule(
-          testAlarmId,
-          bn ? 'পরীক্ষামূলক অ্যালার্ম' : 'Test alarm',
-          bn ? 'এটি শুধু একটি পরীক্ষা। আপনার অ্যালার্ম ঠিকমতো কাজ করছে।' : 'This is only a test. Your medicine alarms are working.',
-          scheduledDate,
-          details,
-          androidScheduleMode: mode,
-          uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
-          payload: payload,
-        );
-    await _scheduleMostReliable(schedule, 'test alarm');
-    return scheduledDate;
   }
 
   /// A family reminder that arrived while the app is open (shown on the family channel,

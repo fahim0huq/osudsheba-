@@ -15,6 +15,9 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- "Appear on top": lets the dose alarm open while the phone is in use (AlarmLaunch.kt).
+         Optional; the user turns it on from the alarm settings checklist. -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
     <!-- Declare camera hardware feature as optional so the app remains installable on devices without a camera -->
     <uses-feature android:name="android.hardware.camera" android:required="false" />
@@ -58,6 +61,7 @@
             android:value="family_reminders" />
 
         <receiver android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" android:exported="false" />
+        <receiver android:name=".AlarmLaunchReceiver" android:exported="false" />
         <receiver android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED"/>

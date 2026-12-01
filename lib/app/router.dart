@@ -224,8 +224,7 @@ final GoRouter appRouter = GoRouter(
       builder: (context, state) {
         final medicineId = state.uri.queryParameters['medicineId'] ?? '';
         final scheduledTime = state.uri.queryParameters['scheduledTime'] ?? '';
-        final isTest = state.uri.queryParameters['test'] == '1';
-        return ReminderAlertScreen(medicineId: medicineId, scheduledTime: scheduledTime, isTest: isTest);
+        return ReminderAlertScreen(medicineId: medicineId, scheduledTime: scheduledTime);
       },
     ),
     GoRoute(

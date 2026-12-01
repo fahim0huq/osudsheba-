@@ -110,7 +110,6 @@ class _OsudShebaAppState extends ConsumerState<OsudShebaApp> with WidgetsBinding
         return;
       }
       final String scheduledTime = data['scheduledTime'] as String? ?? '';
-      final bool isTest = data['isTest'] == true;
       // One alarm screen at a time (the full-screen alarm and the in-app check can both fire
       // in the same minute). Marked open now, before it is built, so the start-up screen
       // cannot navigate over it.
@@ -126,8 +125,7 @@ class _OsudShebaAppState extends ConsumerState<OsudShebaApp> with WidgetsBinding
       });
       appRouter.push(
         '/reminder-alert?medicineId=$medicineId'
-        '&scheduledTime=${Uri.encodeComponent(normalizeTimeString(scheduledTime) ?? scheduledTime)}'
-        '${isTest ? '&test=1' : ''}',
+        '&scheduledTime=${Uri.encodeComponent(normalizeTimeString(scheduledTime) ?? scheduledTime)}',
       );
     } catch (e) {
       dev.log('Notification tap routing error: $e');

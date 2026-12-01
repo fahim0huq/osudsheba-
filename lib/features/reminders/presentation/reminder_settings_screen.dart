@@ -1,6 +1,6 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/services/mock_data_service.dart';
 import '../../../core/services/notification_service.dart';
@@ -23,8 +23,6 @@ class ReminderSettingsScreen extends ConsumerStatefulWidget {
 }
 
 class _ReminderSettingsScreenState extends ConsumerState<ReminderSettingsScreen> {
-  bool _settingTest = false;
-
   Future<void> _toggleReminders(bool value, String lang) async {
     if (!value) {
       final confirmed = await showConfirmDialog(
@@ -57,52 +55,6 @@ class _ReminderSettingsScreenState extends ConsumerState<ReminderSettingsScreen>
         backgroundColor: value ? AppColors.success : AppColors.error,
       ),
     );
-  }
-
-  Future<void> _setTestAlarm(String lang) async {
-    if (_settingTest) return;
-    setState(() => _settingTest = true);
-    try {
-      if (kIsWeb) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              lang == 'bn'
-                  ? 'ওয়েবে অ্যালার্ম কাজ করে না। ফোনের অ্যাপ ব্যবহার করুন।'
-                  : 'Alarms do not work in the web version. Please use the phone app.',
-            ),
-          ),
-        );
-        return;
-      }
-      await NotificationService.instance.requestPermissions();
-      final at = await NotificationService.instance.scheduleOneMinuteTestAlarm();
-      if (!mounted) return;
-      final hh = at.hour % 12 == 0 ? 12 : at.hour % 12;
-      final mm = at.minute.toString().padLeft(2, '0');
-      final ampm = at.hour < 12 ? 'AM' : 'PM';
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          duration: const Duration(seconds: 6),
-          content: Text(
-            lang == 'bn'
-                ? 'পরীক্ষামূলক অ্যালার্ম $hh:$mm $ampm-এ বাজবে। ফোন লক করে অপেক্ষা করুন।'
-                : 'A test alarm will ring at $hh:$mm $ampm. Lock the phone and wait.',
-          ),
-          backgroundColor: AppColors.success,
-        ),
-      );
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(lang == 'bn' ? 'অ্যালার্ম সেট করা যায়নি: $e' : 'Could not set the test alarm: $e'),
-          backgroundColor: AppColors.error,
-        ),
-      );
-    } finally {
-      if (mounted) setState(() => _settingTest = false);
-    }
   }
 
   @override
@@ -194,21 +146,23 @@ class _ReminderSettingsScreenState extends ConsumerState<ReminderSettingsScreen>
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    lang == 'bn' ? 'অ্যালার্ম পরীক্ষা করুন' : 'Check that alarms work',
+                    lang == 'bn' ? 'অ্যালার্মের জন্য ফোনের সেটিংস' : 'Phone settings for alarms',
                     style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18.0, color: AppColors.primaryDark),
                   ),
                   const SizedBox(height: 8.0),
                   Text(
                     lang == 'bn'
-                        ? 'এক মিনিট পরে একটি পরীক্ষামূলক অ্যালার্ম বাজবে। এতে কোনো ডোজ রেকর্ড হয় না। নতুন ফোনে বা ব্যাটারি সেভার চালু থাকলে অবশ্যই একবার পরীক্ষা করুন।'
-                        : 'A test alarm rings in one minute. No dose is recorded. Please try this once on every new phone, and if battery saver is on.',
+                        ? 'অ্যালার্ম ঠিক সময়ে, পুরো স্ক্রিনে এবং ফোন ব্যবহারের সময়ও খুলতে ফোনের কিছু সেটিং চালু থাকা দরকার। নতুন ফোনে একবার দেখে নিন।'
+                        : 'A few phone settings let alarms ring on time, full screen, and open even while you use the phone. Check them once on every new phone.',
                     style: const TextStyle(fontSize: 16.0, color: AppColors.textPrimary, height: 1.4),
                   ),
                   const SizedBox(height: 14.0),
+                  // The checklist of phone settings the alarms use (also "Appear on top", which
+                  // lets the alarm open while the phone is in use).
                   ElevatedButton.icon(
-                    onPressed: (!remindersOn || _settingTest) ? null : () => _setTestAlarm(lang),
-                    icon: const Icon(Icons.alarm_add_rounded, size: 24),
-                    label: Text(lang == 'bn' ? '১ মিনিট পরে পরীক্ষামূলক অ্যালার্ম' : 'Ring a test alarm in 1 minute'),
+                    onPressed: () => context.push('/alarm-setup'),
+                    icon: const Icon(Icons.tune_rounded, size: 24),
+                    label: Text(lang == 'bn' ? 'সেটিংস দেখুন' : 'Check the settings'),
                     style: ElevatedButton.styleFrom(
                       minimumSize: const Size(double.infinity, 56),
                       textStyle: const TextStyle(fontSize: 16.0, fontWeight: FontWeight.bold),

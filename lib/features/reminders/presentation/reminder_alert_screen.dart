@@ -25,10 +25,7 @@ class ReminderAlertScreen extends ConsumerStatefulWidget {
   final String medicineId;
   final String scheduledTime;
 
-  /// True for the "test alarm" from Reminder settings: nothing is logged.
-  final bool isTest;
-
-  const ReminderAlertScreen({super.key, required this.medicineId, required this.scheduledTime, this.isTest = false});
+  const ReminderAlertScreen({super.key, required this.medicineId, required this.scheduledTime});
 
   @override
   ConsumerState<ReminderAlertScreen> createState() => _ReminderAlertScreenState();
@@ -85,7 +82,6 @@ class _ReminderAlertScreenState extends ConsumerState<ReminderAlertScreen> {
   /// Medicines due in this slot that have not been taken or skipped yet. After midnight a
   /// late-night alarm (snoozed past 12) is still the day before's dose.
   List<Medicine> _resolveDue() {
-    if (widget.isTest) return const [];
     final due = dueDayFor(widget.scheduledTime, DateTime.now());
     final logs = ref.read(doseLogsProvider);
     return ref.read(medicinesProvider).where((m) {
@@ -195,7 +191,7 @@ class _ReminderAlertScreenState extends ConsumerState<ReminderAlertScreen> {
     if (_busy) return;
     setState(() => _busy = true);
     await TtsService.instance.stop();
-    if (_meds.isNotEmpty && !widget.isTest) {
+    if (_meds.isNotEmpty) {
       await NotificationService.instance.dismissTimeSlot(widget.scheduledTime);
       // dismissTimeSlot also clears the daily alarm; put tomorrow's back.
       await NotificationService.instance.rescheduleAll(ref.read(medicinesProvider), logs: ref.read(doseLogsProvider));
@@ -213,7 +209,7 @@ class _ReminderAlertScreenState extends ConsumerState<ReminderAlertScreen> {
   Widget build(BuildContext context) {
     final lang = ref.watch(appSettingsProvider).language;
     final ready = ref.watch(medicinesReadyProvider);
-    if (_resolved == null && (ready || widget.isTest)) _resolve();
+    if (_resolved == null && ready) _resolve();
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -233,7 +229,7 @@ class _ReminderAlertScreenState extends ConsumerState<ReminderAlertScreen> {
             child: _resolved == null
                 ? const Center(child: CircularProgressIndicator(color: Colors.white))
                 : _meds.isEmpty
-                ? AlarmEmptyView(isTest: widget.isTest, lang: lang, onClose: () => _leave())
+                ? AlarmEmptyView(lang: lang, onClose: () => _leave())
                 : _alarm(lang),
           ),
         ),

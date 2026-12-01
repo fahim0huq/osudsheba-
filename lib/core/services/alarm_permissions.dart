@@ -14,6 +14,10 @@ enum AlarmPermission {
   /// Android 14+: without it, the alarm is a small notification, not the full screen.
   fullScreen(required: true),
 
+  /// "Appear on top": the alarm screen opens by itself while the phone is in use (Android
+  /// opens a full-screen alarm by itself only on a locked phone). Recommended, not required.
+  overlay(required: false),
+
   /// Battery saving can stop alarms on some phones (Samsung, Xiaomi, Oppo, Vivo...).
   /// Recommended, not required.
   battery(required: false);

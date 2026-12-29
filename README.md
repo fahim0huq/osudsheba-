@@ -1,3 +1,5 @@
+<img src="docs/hero-osudsheba.webp" width="100%" alt="OsudSheba medicine list, home and alarm screens">
+
 # OsudSheba
 
 Medicine reminders for older adults in Bangladesh and the family members who help them.

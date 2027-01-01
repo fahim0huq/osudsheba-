@@ -3,6 +3,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/models/mock_models.dart';
 import '../../../core/utils/care_view.dart';
 import '../../../core/utils/dose_text.dart';
+import '../../../shared/widgets/fit_widgets.dart';
 
 /// Display pieces for the caregiver's view of one person (care_person_screen.dart).
 
@@ -98,20 +99,49 @@ class DoseRow extends StatelessWidget {
     };
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 74,
-            child: Text(timeLabel(dose.slot, bn), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-          ),
-          Expanded(
-            child: Text('${dose.medicine.name} ${dose.medicine.strength}'.trim(),
-                maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14.5)),
-          ),
-          Icon(icon, color: color, size: 18),
-          const SizedBox(width: 4),
-          Text(label, style: TextStyle(color: color, fontWeight: FontWeight.bold, fontSize: 13.5)),
-        ],
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final scaler = MediaQuery.textScalerOf(context);
+          final time = Text(
+            timeLabel(dose.slot, bn),
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+          );
+          final name = Text(
+            '${dose.medicine.name} ${dose.medicine.strength}'.trim(),
+            style: const TextStyle(fontSize: 14.5),
+          );
+          final state = [
+            Icon(icon, color: color, size: 18),
+            const SizedBox(width: 4),
+            Text(
+              label,
+              style: TextStyle(color: color, fontWeight: FontWeight.bold, fontSize: 13.5),
+            ),
+          ];
+          // Narrow phone or large text: the medicine gets a line of its own.
+          if (box.maxWidth < scaler.scale(250)) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(child: time),
+                    ...state,
+                  ],
+                ),
+                name,
+              ],
+            );
+          }
+          return Row(
+            children: [
+              SizedBox(width: scaler.scale(68), child: time),
+              Expanded(child: name),
+              const SizedBox(width: 6),
+              ...state,
+            ],
+          );
+        },
       ),
     );
   }
@@ -132,31 +162,47 @@ class WeekStrip extends StatelessWidget {
       children: [
         for (var i = 0; i < values.length; i++)
           Expanded(
-            child: Builder(builder: (context) {
-              final v = values[i];
-              final day = now.subtract(Duration(days: values.length - 1 - i));
-              final color = v == null
-                  ? AppColors.border
-                  : v >= 90
-                      ? AppColors.success
-                      : v >= 50
-                          ? AppColors.warning
-                          : AppColors.error;
-              return Column(
-                children: [
-                  Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 2),
-                    height: 34,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(color: color.withValues(alpha: v == null ? 0.4 : 0.18), borderRadius: BorderRadius.circular(8)),
-                    child: Text(v == null ? '–' : bnDigits('$v', bn),
-                        style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: v == null ? AppColors.textSecondary : color)),
-                  ),
-                  const SizedBox(height: 2),
-                  Text((bn ? daysBn : daysEn)[day.weekday - 1], style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
-                ],
-              );
-            }),
+            child: Builder(
+              builder: (context) {
+                final v = values[i];
+                final day = now.subtract(Duration(days: values.length - 1 - i));
+                final color = v == null
+                    ? AppColors.border
+                    : v >= 90
+                    ? AppColors.success
+                    : v >= 50
+                    ? AppColors.warning
+                    : AppColors.error;
+                return Column(
+                  children: [
+                    Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 2),
+                      constraints: const BoxConstraints(minHeight: 34),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: color.withValues(alpha: v == null ? 0.4 : 0.18),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: ShrinkToFit(
+                        child: Text(
+                          v == null ? '–' : bnDigits('$v', bn),
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.bold,
+                            color: v == null ? AppColors.textSecondary : color,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      (bn ? daysBn : daysEn)[day.weekday - 1],
+                      style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+                    ),
+                  ],
+                );
+              },
+            ),
           ),
       ],
     );
@@ -173,15 +219,27 @@ class MedicineLine extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(medicine.form.icon, size: 18, color: AppColors.primary),
           const SizedBox(width: 8),
+          // The times go under the name when both do not fit on one line.
           Expanded(
-            child: Text('${medicine.name} ${medicine.strength} · ${doseLabel(medicine, bn ? 'bn' : 'en')}'.trim(),
-                maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14.5)),
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: 8,
+              children: [
+                Text(
+                  '${medicine.name} ${medicine.strength} · ${doseLabel(medicine, bn ? 'bn' : 'en')}'.trim(),
+                  style: const TextStyle(fontSize: 14.5),
+                ),
+                Text(
+                  medicine.times.map((t) => timeLabel(t, bn)).join(', '),
+                  style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                ),
+              ],
+            ),
           ),
-          Text(medicine.times.map((t) => timeLabel(t, bn)).join(', '),
-              style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
         ],
       ),
     );

@@ -5,6 +5,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/services/mock_data_service.dart';
 import '../../../shared/widgets/app_primary_button.dart';
 import '../../../shared/widgets/fade_slide_in.dart';
+import '../../../shared/widgets/fit_widgets.dart';
 
 class LanguageSettingsScreen extends ConsumerStatefulWidget {
   const LanguageSettingsScreen({super.key});
@@ -31,7 +32,7 @@ class _LanguageSettingsScreenState extends ConsumerState<LanguageSettingsScreen>
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(title),
+        title: ShrinkToFit(child: Text(title)),
         backgroundColor: Colors.transparent,
         foregroundColor: AppColors.textPrimary,
         elevation: 0,
@@ -41,67 +42,81 @@ class _LanguageSettingsScreenState extends ConsumerState<LanguageSettingsScreen>
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              FadeSlideIn(
-                child: Text(
-                  lang == 'bn' ? 'অ্যাপের ভাষা পরিবর্তন করুন' : 'App Language',
-                  style: Theme.of(context).textTheme.displaySmall?.copyWith(
-                        fontSize: 20.0,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.primaryDark,
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      FadeSlideIn(
+                        child: Text(
+                          lang == 'bn' ? 'অ্যাপের ভাষা পরিবর্তন করুন' : 'App Language',
+                          style: Theme.of(context).textTheme.displaySmall?.copyWith(
+                            fontSize: 20.0,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.primaryDark,
+                          ),
+                        ),
                       ),
-                ),
-              ),
-              const SizedBox(height: 8.0),
-              FadeSlideIn(
-                delay: const Duration(milliseconds: 100),
-                child: Text(
-                  lang == 'bn'
-                      ? 'আপনার পছন্দের ভাষা নির্বাচন করুন।'
-                      : 'Choose your preferred language for menus, alerts, and instructions.',
-                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 14.5, height: 1.3),
-                ),
-              ),
-              const SizedBox(height: 28.0),
+                      const SizedBox(height: 8.0),
+                      FadeSlideIn(
+                        delay: const Duration(milliseconds: 100),
+                        child: Text(
+                          lang == 'bn'
+                              ? 'আপনার পছন্দের ভাষা নির্বাচন করুন।'
+                              : 'Choose your preferred language for menus, alerts, and instructions.',
+                          style: const TextStyle(color: AppColors.textSecondary, fontSize: 14.5, height: 1.3),
+                        ),
+                      ),
+                      const SizedBox(height: 28.0),
 
-              // Selection list
-              FadeSlideIn(
-                delay: const Duration(milliseconds: 150),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(20.0),
-                    border: Border.all(color: AppColors.border),
-                  ),
-                  child: RadioGroup<String>(
-                    groupValue: _tempLanguage,
-                    onChanged: (val) {
-                      if (val != null) {
-                        setState(() {
-                          _tempLanguage = val;
-                        });
-                      }
-                    },
-                    child: const Column(
-                      children: [
-                        RadioListTile<String>(
-                          title: Text('বাংলা (Bengali)', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
-                          value: 'bn',
-                          activeColor: AppColors.primary,
+                      // Selection list
+                      FadeSlideIn(
+                        delay: const Duration(milliseconds: 150),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(20.0),
+                            border: Border.all(color: AppColors.border),
+                          ),
+                          child: RadioGroup<String>(
+                            groupValue: _tempLanguage,
+                            onChanged: (val) {
+                              if (val != null) {
+                                setState(() {
+                                  _tempLanguage = val;
+                                });
+                              }
+                            },
+                            child: const Column(
+                              children: [
+                                RadioListTile<String>(
+                                  title: Text(
+                                    'বাংলা (Bengali)',
+                                    style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                                  ),
+                                  value: 'bn',
+                                  activeColor: AppColors.primary,
+                                ),
+                                Divider(height: 1, color: AppColors.border),
+                                RadioListTile<String>(
+                                  title: Text(
+                                    'English',
+                                    style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                                  ),
+                                  value: 'en',
+                                  activeColor: AppColors.primary,
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
-                        Divider(height: 1, color: AppColors.border),
-                        RadioListTile<String>(
-                          title: Text('English', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
-                          value: 'en',
-                          activeColor: AppColors.primary,
-                        ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
               ),
-              const Spacer(),
+              const SizedBox(height: 12),
               FadeSlideIn(
                 delay: const Duration(milliseconds: 200),
                 child: AppPrimaryButton(

@@ -4,6 +4,7 @@ import '../../../../core/models/mock_models.dart';
 import '../../../../core/utils/time_label.dart';
 import '../../../../core/utils/time_utils.dart';
 import '../../../../shared/widgets/tap_area.dart';
+import '../../../../shared/widgets/fit_widgets.dart';
 
 /// Building blocks of the Add Medicine screen: friendly, tap-first choices (no dropdowns),
 /// grouped in soft cards so the eye reads one question at a time.
@@ -270,36 +271,40 @@ class TimeTiles extends StatelessWidget {
       ),
     );
     const gap = 6.0;
-    // Up to four times sit on one line with a slim + at the end; more wrap, four to a line.
-    if (times.length <= 4) {
-      return IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final t in times) ...[Expanded(child: _tile(t, bn)), const SizedBox(width: gap)],
-            if (times.isEmpty)
-              Expanded(
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    bn ? 'কোনো সময় নেই, + চাপুন' : 'No times yet: tap +',
-                    style: const TextStyle(color: AppColors.textSecondary, fontSize: 14),
-                  ),
+    const addWidth = 48.0;
+    // Up to four times sit on one line with a slim + at the end. More times, or a narrow phone
+    // with large text, wrap onto more lines.
+    Widget oneLine(double tileWidth) => IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final t in times) ...[Expanded(child: _tile(t, bn, tileWidth)), const SizedBox(width: gap)],
+          if (times.isEmpty)
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  bn ? 'কোনো সময় নেই, + চাপুন' : 'No times yet: tap +',
+                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 14),
                 ),
               ),
-            SizedBox(width: 48, child: add),
-          ],
-        ),
-      );
-    }
+            ),
+          SizedBox(width: addWidth, child: add),
+        ],
+      ),
+    );
+    final scaler = MediaQuery.textScalerOf(context);
     return LayoutBuilder(
       builder: (context, box) {
-        final w = (box.maxWidth - gap * 3) / 4;
+        final onOneLine = times.isEmpty ? box.maxWidth : (box.maxWidth - addWidth - gap * times.length) / times.length;
+        if (times.length <= 4 && onOneLine >= scaler.scale(66)) return oneLine(onOneLine);
+        final perLine = ((box.maxWidth + gap) / (scaler.scale(62) + gap)).floor().clamp(2, 4);
+        final w = (box.maxWidth - gap * (perLine - 1)) / perLine;
         return Wrap(
           spacing: gap,
           runSpacing: gap + 4,
           children: [
-            for (final t in times) SizedBox(width: w, child: _tile(t, bn)),
+            for (final t in times) SizedBox(width: w, child: _tile(t, bn, w)),
             SizedBox(width: w, child: add),
           ],
         );
@@ -309,7 +314,7 @@ class TimeTiles extends StatelessWidget {
 
   static const double _tileHeight = 52;
 
-  Widget _tile(String t, bool bn) {
+  Widget _tile(String t, bool bn, double width) {
     final m = minutesOfDay(t);
     final hour = m < 0 ? 8 : m ~/ 60;
     final shown = displayTime(t, lang).replaceFirst('${dayPart(hour)} ', '');
@@ -335,24 +340,27 @@ class TimeTiles extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(dayPartIcon(hour), size: 14, color: AppColors.warning),
-                      const SizedBox(width: 3),
-                      Flexible(
-                        child: Text(
-                          dayPartLabel(hour, lang),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: AppColors.textSecondary,
-                            fontWeight: FontWeight.w600,
+                  Padding(
+                    padding: const EdgeInsets.only(right: 12), // clear of the x in the corner
+                    child: ShrinkToFit(
+                      alignment: Alignment.center,
+                      child: Row(
+                        children: [
+                          if (width >= 84) ...[
+                            Icon(dayPartIcon(hour), size: 14, color: AppColors.warning),
+                            const SizedBox(width: 3),
+                          ],
+                          Text(
+                            dayPartLabel(hour, lang),
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: AppColors.textSecondary,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
-                        ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
                   const SizedBox(height: 2),
                   FittedBox(
@@ -424,7 +432,7 @@ class MoreOptionsRow extends StatelessWidget {
                 Expanded(
                   child: Text(
                     summary,
-                    maxLines: 2,
+                    maxLines: 5,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
                   ),

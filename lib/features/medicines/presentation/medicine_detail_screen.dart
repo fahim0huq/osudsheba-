@@ -13,6 +13,7 @@ import '../../../core/utils/time_label.dart';
 import '../../../core/utils/time_utils.dart';
 import 'widgets/medicine_detail_parts.dart';
 import 'widgets/stock_card.dart';
+import '../../../shared/widgets/fit_widgets.dart';
 
 class MedicineDetailScreen extends ConsumerStatefulWidget {
   final Medicine? medicine;
@@ -46,7 +47,7 @@ class _MedicineDetailScreenState extends ConsumerState<MedicineDetailScreen> {
       final backText = lang == 'bn' ? 'ওষুধের তালিকায় ফিরুন' : 'Back to Medicines';
       return Scaffold(
         appBar: AppBar(
-          title: Text(errorTitle),
+          title: ShrinkToFit(child: Text(errorTitle)),
           backgroundColor: Colors.transparent,
           foregroundColor: AppColors.textPrimary,
           elevation: 0,
@@ -165,10 +166,10 @@ class _MedicineDetailScreenState extends ConsumerState<MedicineDetailScreen> {
         );
     }
 
-    const buttonText = TextStyle(fontSize: 15, fontWeight: FontWeight.bold);
+    final buttonText = Theme.of(context).textTheme.labelLarge!.copyWith(fontSize: 15, fontWeight: FontWeight.bold);
     return Scaffold(
       appBar: AppBar(
-        title: Text(bn ? 'ওষুধের বিস্তারিত' : 'Medicine Details'),
+        title: ShrinkToFit(child: Text(bn ? 'ওষুধের বিস্তারিত' : 'Medicine Details')),
         backgroundColor: Colors.transparent,
         foregroundColor: AppColors.textPrimary,
         elevation: 0,
@@ -258,37 +259,35 @@ class _MedicineDetailScreenState extends ConsumerState<MedicineDetailScreen> {
                     style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
               )
             else ...[
-              Row(
+              SideBySide(
+                minWidth: 138,
                 children: [
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () =>
-                          record('skipped', bn ? 'ডোজ বাদ দেওয়া হয়েছে' : 'Dose skipped', AppColors.textSecondary),
-                      icon: const Icon(Icons.block_rounded, size: 20),
-                      label: Text(bn ? 'বাদ দিন' : 'Skip'),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColors.textSecondary,
-                        minimumSize: const Size(0, 48),
-                        textStyle: buttonText,
-                      ),
+                  OutlinedButton.icon(
+                    onPressed: () =>
+                        record('skipped', bn ? 'ডোজ বাদ দেওয়া হয়েছে' : 'Dose skipped', AppColors.textSecondary),
+                    icon: const Icon(Icons.block_rounded, size: 20),
+                    label: Text(bn ? 'বাদ দিন' : 'Skip'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.textSecondary,
+                      minimumSize: const Size(0, 48),
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                      textStyle: buttonText,
                     ),
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () => record(
-                        'snoozed',
-                        bn ? '১০ মিনিট পরে আবার মনে করিয়ে দেবে' : 'Will remind you again in 10 minutes',
-                        AppColors.warning,
-                      ),
-                      icon: const Icon(Icons.snooze_rounded, size: 20),
-                      label: Text(bn ? '১০ মিনিট পরে' : 'Snooze 10 min'),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.orange.shade800,
-                        side: BorderSide(color: Colors.orange.shade200),
-                        minimumSize: const Size(0, 48),
-                        textStyle: buttonText,
-                      ),
+                  OutlinedButton.icon(
+                    onPressed: () => record(
+                      'snoozed',
+                      bn ? '১০ মিনিট পরে আবার মনে করিয়ে দেবে' : 'Will remind you again in 10 minutes',
+                      AppColors.warning,
+                    ),
+                    icon: const Icon(Icons.snooze_rounded, size: 20),
+                    label: Text(bn ? '১০ মিনিট পরে' : 'Snooze 10 min'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.orange.shade800,
+                      side: BorderSide(color: Colors.orange.shade200),
+                      minimumSize: const Size(0, 48),
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                      textStyle: buttonText,
                     ),
                   ),
                 ],
@@ -308,7 +307,10 @@ class _MedicineDetailScreenState extends ConsumerState<MedicineDetailScreen> {
                   backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
                   minimumSize: const Size(0, 52),
-                  textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  textStyle: Theme.of(
+                    context,
+                  ).textTheme.labelLarge!.copyWith(fontSize: 16, fontWeight: FontWeight.bold),
                 ),
               ),
             ],
@@ -323,6 +325,7 @@ class _MedicineDetailScreenState extends ConsumerState<MedicineDetailScreen> {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
+          scrollable: true,
           title: Text(lang == 'bn' ? 'ওষুধ মুছুন' : 'Delete Medicine'),
           content: Text(
             lang == 'bn'

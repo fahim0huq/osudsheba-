@@ -67,12 +67,7 @@ class ScanDraftCard extends StatelessWidget {
                   style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15.0, color: AppColors.textPrimary),
                 ),
                 if (draft.generic != null && draft.generic!.isNotEmpty)
-                  Text(
-                    '${bn ? m.form.bnName : m.form.displayName} · ${draft.generic}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: small,
-                  ),
+                  Text('${bn ? m.form.bnName : m.form.displayName} · ${draft.generic}', style: small),
                 Text(details, style: small.copyWith(fontWeight: FontWeight.w600)),
                 Text(
                   m.slots.isEmpty ? m.times.join(', ') : slotsFromKeys(m.slots).map((s) => s.label(bn)).join(', '),

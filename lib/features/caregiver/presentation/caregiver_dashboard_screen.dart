@@ -9,13 +9,14 @@ import '../../../core/services/phone_actions.dart';
 import '../../../shared/widgets/fade_slide_in.dart';
 import '../../../shared/widgets/tap_area.dart';
 import '../../family/presentation/family_sections.dart';
+import '../../../shared/widgets/fit_widgets.dart';
 
 /// The Family tab: my day, family sharing (people I look after, and who can see me), missed-
 /// dose alerts and the family contact. Every account is both a patient and a caregiver.
 class CaregiverDashboardScreen extends ConsumerWidget {
   const CaregiverDashboardScreen({super.key});
 
-  static const double _gap = 14.0;
+  static const double _gap = 11.0;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -36,7 +37,7 @@ class CaregiverDashboardScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(t('পরিবার', 'Family')),
+        title: ShrinkToFit(child: Text(t('পরিবার', 'Family'))),
         backgroundColor: Colors.transparent,
         foregroundColor: AppColors.textPrimary,
         elevation: 0,
@@ -51,7 +52,7 @@ class CaregiverDashboardScreen extends ConsumerWidget {
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20.0, 4.0, 20.0, 16.0),
+          padding: const EdgeInsets.fromLTRB(20.0, 4.0, 20.0, 12.0),
           child: FadeSlideIn(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -86,8 +87,6 @@ class CaregiverDashboardScreen extends ConsumerWidget {
                 const FamilySections(),
                 const SizedBox(height: _gap),
                 _ActionGrid(
-                  // Two per row normally; one per row (each as tall as its text) at large text.
-                  large: MediaQuery.textScalerOf(context).scale(1.0) > 1.3,
                   children: [
                     _Action(
                       icon: Icons.person_add_alt_rounded,
@@ -157,8 +156,9 @@ class _TodayCard extends StatelessWidget {
           child: Column(
             children: [
               Text(_n(value), style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: color)),
-              Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+              ShrinkToFit(
+                child: Text(label, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+              ),
             ],
           ),
         );
@@ -186,8 +186,6 @@ class _TodayCard extends StatelessWidget {
                   const SizedBox(width: 10.0),
                   Expanded(
                     child: Text('$name · $title',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: AppColors.textPrimary)),
                   ),
                   const Icon(Icons.chevron_right_rounded, color: Colors.grey),
@@ -225,43 +223,37 @@ class _MissedBanner extends StatelessWidget {
         borderRadius: BorderRadius.circular(14.0),
         border: Border.all(color: AppColors.error.withValues(alpha: 0.3)),
       ),
-      child: Row(
-        children: [
-          const Icon(Icons.error_outline_rounded, color: AppColors.error, size: 26),
-          const SizedBox(width: 10.0),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(alertTitleText(alert, lang),
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: AppColors.error)),
-                Text(alertMessageText(alert, lang),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 13, color: AppColors.textPrimary)),
-              ],
-            ),
-          ),
-          if (onCall != null) ...[
-            const SizedBox(width: 8.0),
-            ElevatedButton.icon(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.error,
-                foregroundColor: Colors.white,
-                elevation: 0,
-                minimumSize: const Size(0, 44.0),
-                padding: const EdgeInsets.symmetric(horizontal: 12.0),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.0)),
-              ),
-              icon: const Icon(Icons.call_rounded, size: 18),
-              label: Text(callLabel, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5)),
-              onPressed: onCall,
-            ),
+      child: _withCall(
+        const Icon(Icons.error_outline_rounded, color: AppColors.error, size: 26),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(alertTitleText(alert, lang),
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: AppColors.error)),
+            Text(alertMessageText(alert, lang),
+              style: const TextStyle(fontSize: 13, color: AppColors.textPrimary)),
           ],
-        ],
+        ),
+        onCall == null ? null : ElevatedButton.icon(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppColors.error,
+            foregroundColor: Colors.white,
+            elevation: 0,
+            minimumSize: const Size(0, 44.0),
+            padding: const EdgeInsets.symmetric(horizontal: 12.0),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.0)),
+          ),
+          icon: const Icon(Icons.call_rounded, size: 18),
+          label: Text(callLabel, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5)),
+          onPressed: onCall,
+        ),
       ),
     );
   }
+
+  Widget _withCall(Widget icon, Widget text, Widget? button) => button == null
+      ? Row(children: [icon, const SizedBox(width: 10), Expanded(child: text)])
+      : TextWithAction(leading: icon, text: text, action: button, actionWidth: 130);
 }
 
 class _Action extends StatelessWidget {
@@ -302,12 +294,8 @@ class _Action extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppColors.textPrimary)),
                     Text(sub,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                   ],
                 ),
@@ -320,29 +308,21 @@ class _Action extends StatelessWidget {
   }
 }
 
+/// Two per row, each row as tall as its text; one per row on a narrow phone or at large text.
 class _ActionGrid extends StatelessWidget {
-  const _ActionGrid({required this.large, required this.children});
-  final bool large;
+  const _ActionGrid({required this.children});
   final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
-    if (large) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final c in children) Padding(padding: const EdgeInsets.only(bottom: 10.0), child: c),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var i = 0; i < children.length; i += 2) ...[
+          if (i > 0) const SizedBox(height: 8.0),
+          SideBySide(minWidth: 135, sameHeight: true, children: children.sublist(i, i + 2)),
         ],
-      );
-    }
-    return GridView.count(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      crossAxisCount: 2,
-      crossAxisSpacing: 10.0,
-      mainAxisSpacing: 10.0,
-      childAspectRatio: 2.3,
-      children: children,
+      ],
     );
   }
 }

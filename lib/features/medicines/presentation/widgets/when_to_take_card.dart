@@ -7,6 +7,7 @@ import '../../../../core/utils/time_utils.dart';
 import '../../../../shared/widgets/tap_area.dart';
 import 'add_medicine_parts.dart';
 import 'medicine_form_parts.dart';
+import '../../../../shared/widgets/fit_widgets.dart';
 
 /// "When to take", shared by Add and Edit Medicine.
 ///
@@ -155,21 +156,25 @@ class WhenToTakeCard extends StatelessWidget {
           return SafeArea(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(_bn ? 'সময়গুলো' : 'Times',
-                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
-                  const SizedBox(height: 12),
-                  TimeTiles(
-                    times: current,
-                    onEdit: pick,
-                    onRemove: (t) => update([...current]..remove(t)),
-                    onAdd: () => pick(null),
-                    lang: lang,
-                  ),
-                ],
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      _bn ? 'সময়গুলো' : 'Times',
+                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                    ),
+                    const SizedBox(height: 12),
+                    TimeTiles(
+                      times: current,
+                      onEdit: pick,
+                      onRemove: (t) => update([...current]..remove(t)),
+                      onAdd: () => pick(null),
+                      lang: lang,
+                    ),
+                  ],
+                ),
               ),
             ),
           );
@@ -203,8 +208,6 @@ class _TimesSummary extends StatelessWidget {
           Expanded(
             child: Text(
               times.map((t) => displayTime(t, lang)).join(', '),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
               style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.primaryDark),
             ),
           ),
@@ -240,7 +243,7 @@ class SlotGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bn = lang == 'bn';
-    const rowLabelWidth = 58.0;
+    final rowLabelWidth = MediaQuery.textScalerOf(context).scale(53.0).clamp(53.0, 80.0);
     Widget rowLabel(String text) => SizedBox(
           width: rowLabelWidth,
           child: Text(text, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
@@ -250,21 +253,28 @@ class SlotGrid extends StatelessWidget {
       children: [
         Row(
           children: [
-            const SizedBox(width: rowLabelWidth),
+            SizedBox(width: rowLabelWidth),
             for (final part in DayPart.values)
               Expanded(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(_icons[part], size: 16, color: AppColors.warning),
-                    const SizedBox(width: 4),
-                    Flexible(
-                      child: Text(part.label(bn),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: ShrinkToFit(
+                    alignment: Alignment.center,
+                    child: Row(
+                      children: [
+                        Icon(_icons[part], size: 16, color: AppColors.warning),
+                        const SizedBox(width: 4),
+                        Text(
+                          part.label(bn),
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
           ],
@@ -302,29 +312,28 @@ class SlotGrid extends StatelessWidget {
             duration: const Duration(milliseconds: 180),
             constraints: const BoxConstraints(minHeight: 40),
             alignment: Alignment.center,
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 4),
             decoration: BoxDecoration(
               color: on ? AppColors.primary : AppColors.primaryLight,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: on ? AppColors.primary : AppColors.softGreen),
             ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (on) ...[const Icon(Icons.check_rounded, size: 16, color: Colors.white), const SizedBox(width: 3)],
-                Flexible(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(shown,
-                        maxLines: 1,
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w800,
-                          color: on ? Colors.white : AppColors.primaryDark,
-                        )),
+            child: ShrinkToFit(
+              alignment: Alignment.center,
+              child: Row(
+                children: [
+                  if (on) ...[const Icon(Icons.check_rounded, size: 16, color: Colors.white), const SizedBox(width: 3)],
+                  Text(
+                    shown,
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                      color: on ? Colors.white : AppColors.primaryDark,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

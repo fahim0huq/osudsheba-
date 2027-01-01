@@ -10,6 +10,7 @@ import 'widgets/medicine_form_parts.dart';
 import 'widgets/medicine_photo_field.dart';
 import 'widgets/when_to_take_card.dart';
 import '../../../core/utils/dose_slots.dart';
+import '../../../shared/widgets/fit_widgets.dart';
 
 class EditMedicineScreen extends ConsumerStatefulWidget {
   final Medicine? medicine;
@@ -124,7 +125,7 @@ class _EditMedicineScreenState extends ConsumerState<EditMedicineScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(title),
+        title: ShrinkToFit(child: Text(title)),
         backgroundColor: Colors.transparent,
         foregroundColor: AppColors.textPrimary,
         elevation: 0,

@@ -10,6 +10,7 @@ import '../../../core/services/family_service.dart';
 import '../../../core/services/mock_data_service.dart';
 import '../../../core/services/phone_actions.dart';
 import '../../../shared/widgets/app_primary_button.dart';
+import '../../../shared/widgets/fit_widgets.dart';
 
 /// "Invite a family member": shows a one-time code they enter on their own phone.
 /// Their access starts only after I approve the request in the Family tab.
@@ -39,6 +40,7 @@ class _InviteFamilyScreenState extends ConsumerState<InviteFamilyScreen> {
       final ok = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
+          scrollable: true,
           title: Text(_t('শেয়ার করতে ব্যাকআপ লাগবে', 'Sharing needs your backup')),
           content: Text(_t(
             'পরিবারের সদস্য আপনার অ্যাকাউন্টের ব্যাকআপ থেকে আপনার ওষুধের তালিকা ও কোন ওষুধ খেয়েছেন তা দেখবেন। তাই ব্যাকআপ (Google Firebase-এ) চালু হবে। আপনি অনুমতি না দিলে কেউ কিছু দেখতে পারবে না, আর যেকোনো সময় কাউকে সরিয়ে দিতে পারবেন।',
@@ -86,7 +88,7 @@ class _InviteFamilyScreenState extends ConsumerState<InviteFamilyScreen> {
     final lang = _bn ? 'bn' : 'en';
     return Scaffold(
       appBar: AppBar(
-        title: Text(_t('পরিবারকে আমন্ত্রণ', 'Invite family')),
+        title: ShrinkToFit(child: Text(_t('পরিবারকে আমন্ত্রণ', 'Invite family'))),
         backgroundColor: Colors.transparent,
         foregroundColor: AppColors.textPrimary,
         elevation: 0,

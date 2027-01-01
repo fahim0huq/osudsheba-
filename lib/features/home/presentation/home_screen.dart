@@ -16,6 +16,7 @@ import 'widgets/progress_ring_card.dart';
 import 'widgets/renew_banner.dart';
 import 'widgets/update_banner.dart';
 import 'widgets/alarm_warning_banner.dart';
+import '../../../shared/widgets/fit_widgets.dart';
 
 /// Home: today's progress ring, the animated next-dose card and one button that opens
 /// Today's medicines (where medicines are listed, added, changed, paused or deleted).
@@ -61,17 +62,28 @@ class HomeScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text.rich(
-          TextSpan(children: [
-            TextSpan(
-              text: patientName.isEmpty ? greeting : '$greeting, ',
-              style: const TextStyle(fontWeight: FontWeight.w500, color: AppColors.textSecondary),
+        // A long name goes onto a second line, and shrinks a little if that is still too tall.
+        title: SizedBox(
+          height: kToolbarHeight,
+          child: ShrinkToFit(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width - 90),
+              child: Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(
+                      text: patientName.isEmpty ? greeting : '$greeting, ',
+                      style: const TextStyle(fontWeight: FontWeight.w500, color: AppColors.textSecondary),
+                    ),
+                    if (patientName.isNotEmpty) TextSpan(text: patientName),
+                  ],
+                ),
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+              ),
             ),
-            if (patientName.isNotEmpty) TextSpan(text: patientName),
-          ]),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+          ),
         ),
         backgroundColor: Colors.transparent,
         foregroundColor: AppColors.textPrimary,

@@ -404,7 +404,7 @@ class _ReminderAlertScreenState extends ConsumerState<ReminderAlertScreen> {
     side: BorderSide(color: c.withValues(alpha: 0.7), width: 2),
     minimumSize: const Size(0, 58),
     padding: const EdgeInsets.symmetric(horizontal: 4),
-    textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+    textStyle: Theme.of(context).textTheme.labelLarge!.copyWith(fontSize: 16, fontWeight: FontWeight.bold),
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
   );
 }

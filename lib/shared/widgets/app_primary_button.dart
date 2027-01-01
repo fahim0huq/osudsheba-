@@ -5,7 +5,7 @@ import '../../core/constants/app_colors.dart';
 ///
 /// Built on Material [ElevatedButton] so it is announced as a button by TalkBack/VoiceOver,
 /// can be reached with a keyboard or switch access, shows a focus highlight, and has a
-/// 56dp minimum height. Labels wrap onto two lines instead of overflowing when the user
+/// 56dp minimum height. Labels wrap onto more lines instead of overflowing when the user
 /// has large text turned on (common for older users, and Bangla labels are long).
 class AppPrimaryButton extends StatelessWidget {
   final String text;
@@ -64,8 +64,6 @@ class AppPrimaryButton extends StatelessWidget {
                     child: Text(
                       text,
                       textAlign: TextAlign.center,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, height: 1.2),
                     ),
                   ),

@@ -12,6 +12,7 @@ import '../../../core/services/mock_data_service.dart';
 import '../../../core/services/notification_service.dart';
 import '../../../core/services/subscription_service.dart';
 import '../../../shared/widgets/confirm_dialog.dart';
+import '../../../shared/widgets/fit_widgets.dart';
 
 /// "Delete my account" (required by Google Play). Order matters:
 ///  1. make sure Firebase will accept the deletion (recent sign-in),
@@ -195,13 +196,14 @@ Future<String?> _askPassword(BuildContext context, String lang) {
   return showDialog<String>(
     context: context,
     builder: (ctx) => AlertDialog(
+      scrollable: true,
       title: Text(_t(lang, 'পাসওয়ার্ড দিন', 'Enter your password')),
       content: TextField(
         controller: controller,
         obscureText: true,
         autofocus: true,
         decoration: InputDecoration(
-          labelText: _t(lang, 'পাসওয়ার্ড', 'Password'),
+          label: ShrinkToFit(child: Text(_t(lang, 'পাসওয়ার্ড', 'Password'))),
           border: const OutlineInputBorder(),
         ),
       ),
@@ -223,11 +225,14 @@ void _showProgress(BuildContext context, String lang) {
     builder: (_) => PopScope(
       canPop: false,
       child: AlertDialog(
-        content: Row(children: [
-          const CircularProgressIndicator(),
-          const SizedBox(width: 16),
-          Expanded(child: Text(_t(lang, 'অ্যাকাউন্ট মোছা হচ্ছে…', 'Deleting your account…'))),
-        ]),
+        scrollable: true,
+        content: Row(
+          children: [
+            const CircularProgressIndicator(),
+            const SizedBox(width: 16),
+            Expanded(child: Text(_t(lang, 'অ্যাকাউন্ট মোছা হচ্ছে…', 'Deleting your account…'))),
+          ],
+        ),
       ),
     ),
   );
@@ -237,6 +242,7 @@ void _showError(BuildContext context, String lang, String message) {
   showDialog<void>(
     context: context,
     builder: (ctx) => AlertDialog(
+      scrollable: true,
       title: Text(_t(lang, 'অ্যাকাউন্ট মোছা যায়নি', 'Account not deleted')),
       content: Text(message),
       actions: [

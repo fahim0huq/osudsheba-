@@ -11,6 +11,7 @@ import '../../../shared/widgets/app_secondary_button.dart';
 import '../../../shared/widgets/confirm_dialog.dart';
 import 'widgets/scan_draft_card.dart';
 import 'widgets/scan_draft_editor.dart';
+import '../../../shared/widgets/fit_widgets.dart';
 
 /// Shows the medicines found on a scanned prescription. Nothing is saved until the
 /// person has checked them against the paper and confirmed.
@@ -126,7 +127,7 @@ class _AiPrescriptionReviewScreenState extends ConsumerState<AiPrescriptionRevie
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(bn ? 'স্ক্যান মিলিয়ে দেখুন' : 'Check the scan'),
+        title: ShrinkToFit(child: Text(bn ? 'স্ক্যান মিলিয়ে দেখুন' : 'Check the scan')),
         backgroundColor: Colors.transparent,
         foregroundColor: AppColors.textPrimary,
         elevation: 0,
@@ -146,73 +147,76 @@ class _AiPrescriptionReviewScreenState extends ConsumerState<AiPrescriptionRevie
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Container(
-                padding: const EdgeInsets.all(10.0),
-                decoration: BoxDecoration(
-                  color: AppColors.error.withValues(alpha: 0.06),
-                  borderRadius: BorderRadius.circular(12.0),
-                  border: Border.all(color: AppColors.error.withValues(alpha: 0.25)),
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+              // The notice and the source scroll with the list, so a small phone with large text
+              // still has room for the medicines above the buttons.
+              Expanded(
+                child: ListView(
                   children: [
-                    const Icon(Icons.warning_amber_rounded, color: AppColors.error, size: 20.0),
-                    const SizedBox(width: 8.0),
-                    Expanded(
-                      child: Text(
-                        _notice(bn, needCheck),
-                        style: TextStyle(fontSize: 13.0, color: Colors.red.shade900, height: 1.3),
+                    Container(
+                      padding: const EdgeInsets.all(10.0),
+                      decoration: BoxDecoration(
+                        color: AppColors.error.withValues(alpha: 0.06),
+                        borderRadius: BorderRadius.circular(12.0),
+                        border: Border.all(color: AppColors.error.withValues(alpha: 0.25)),
                       ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Icon(Icons.warning_amber_rounded, color: AppColors.error, size: 20.0),
+                          const SizedBox(width: 8.0),
+                          Expanded(
+                            child: Text(
+                              _notice(bn, needCheck),
+                              style: TextStyle(fontSize: 13.0, color: Colors.red.shade900, height: 1.3),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 10.0),
+                    if (_drafts.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 40),
+                        child: Center(
+                          child: Text(
+                            bn
+                                ? 'কোনো ওষুধ চেনা যায়নি। আরও স্পষ্ট ছবি তুলুন বা নিজে লিখুন।'
+                                : 'No medicines recognised. Try a clearer photo or enter them yourself.',
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(color: AppColors.textSecondary),
+                          ),
+                        ),
+                      ),
+                    for (var i = 0; i < _drafts.length; i++)
+                      ScanDraftCard(
+                        draft: _drafts[i],
+                        bn: bn,
+                        onEdit: () => _edit(i, bn),
+                        onDelete: () => setState(() => _drafts.removeAt(i)),
+                      ),
+                    Text(
+                      bn
+                          ? 'ওষুধের তালিকা: Rahman ও Khan (2024), Mendeley Data, CC BY 4.0'
+                          : 'Medicine list: Rahman & Khan (2024), Mendeley Data, CC BY 4.0',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontSize: 11.0, color: AppColors.textSecondary),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 10.0),
-              Expanded(
-                child: _drafts.isEmpty
-                    ? Center(
-                        child: Text(
-                          bn
-                              ? 'কোনো ওষুধ চেনা যায়নি। আরও স্পষ্ট ছবি তুলুন বা নিজে লিখুন।'
-                              : 'No medicines recognised. Try a clearer photo or enter them yourself.',
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(color: AppColors.textSecondary),
-                        ),
-                      )
-                    : ListView.builder(
-                        itemCount: _drafts.length,
-                        itemBuilder: (context, i) => ScanDraftCard(
-                          draft: _drafts[i],
-                          bn: bn,
-                          onEdit: () => _edit(i, bn),
-                          onDelete: () => setState(() => _drafts.removeAt(i)),
-                        ),
-                      ),
-              ),
-              Text(
-                bn
-                    ? 'ওষুধের তালিকা: Rahman ও Khan (2024), Mendeley Data, CC BY 4.0'
-                    : 'Medicine list: Rahman & Khan (2024), Mendeley Data, CC BY 4.0',
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 11.0, color: AppColors.textSecondary),
-              ),
               const SizedBox(height: 8.0),
-              Row(
+              SideBySide(
+                minWidth: 138,
                 children: [
-                  Expanded(
-                    child: AppSecondaryButton(
-                      text: bn ? 'নিজে লিখুন' : 'Add manually',
-                      icon: Icons.edit_note_rounded,
-                      onPressed: () => context.push('/new-medicine'),
-                    ),
+                  AppSecondaryButton(
+                    text: bn ? 'নিজে লিখুন' : 'Add manually',
+                    icon: Icons.edit_note_rounded,
+                    onPressed: () => context.push('/new-medicine'),
                   ),
-                  const SizedBox(width: 10.0),
-                  Expanded(
-                    child: AppPrimaryButton(
-                      text: bn ? 'নিশ্চিত ও সংরক্ষণ' : 'Confirm & save',
-                      icon: Icons.check_circle_outline_rounded,
-                      onPressed: _drafts.isNotEmpty ? () => _confirm(bn) : null,
-                    ),
+                  AppPrimaryButton(
+                    text: bn ? 'নিশ্চিত ও সংরক্ষণ' : 'Confirm & save',
+                    icon: Icons.check_circle_outline_rounded,
+                    onPressed: _drafts.isNotEmpty ? () => _confirm(bn) : null,
                   ),
                 ],
               ),

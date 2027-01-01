@@ -5,6 +5,7 @@ import '../../../core/services/mock_data_service.dart';
 import '../../../core/services/ai_suggestion_service.dart';
 import '../../../core/services/medication_voice_service.dart';
 import '../../../shared/widgets/fade_slide_in.dart';
+import '../../../shared/widgets/fit_widgets.dart';
 
 class AdherenceInsightsScreen extends ConsumerWidget {
   const AdherenceInsightsScreen({super.key});
@@ -30,7 +31,7 @@ class AdherenceInsightsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(title),
+        title: ShrinkToFit(child: Text(title)),
         backgroundColor: Colors.transparent,
         foregroundColor: AppColors.textPrimary,
         elevation: 0,

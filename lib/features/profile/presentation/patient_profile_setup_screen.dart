@@ -6,6 +6,7 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/services/mock_data_service.dart';
 import '../../../shared/widgets/app_primary_button.dart';
 import '../../../shared/widgets/fade_slide_in.dart';
+import '../../../shared/widgets/fit_widgets.dart';
 
 class PatientProfileSetupScreen extends ConsumerStatefulWidget {
   const PatientProfileSetupScreen({super.key});
@@ -53,7 +54,7 @@ class _PatientProfileSetupScreenState extends ConsumerState<PatientProfileSetupS
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(AppStrings.get('patient_setup_title', lang)),
+        title: ShrinkToFit(child: Text(AppStrings.get('patient_setup_title', lang))),
         backgroundColor: Colors.transparent,
         foregroundColor: AppColors.textPrimary,
         elevation: 0,
@@ -96,7 +97,7 @@ class _PatientProfileSetupScreenState extends ConsumerState<PatientProfileSetupS
                   child: TextFormField(
                     controller: _nameController,
                     decoration: InputDecoration(
-                      labelText: AppStrings.get('full_name', lang),
+                      label: ShrinkToFit(child: Text(AppStrings.get('full_name', lang))),
                       prefixIcon: const Icon(Icons.person_rounded, color: AppColors.primary),
                     ),
                     validator: (value) {
@@ -116,7 +117,7 @@ class _PatientProfileSetupScreenState extends ConsumerState<PatientProfileSetupS
                     controller: _ageController,
                     keyboardType: TextInputType.number,
                     decoration: InputDecoration(
-                      labelText: AppStrings.get('age', lang),
+                      label: ShrinkToFit(child: Text(AppStrings.get('age', lang))),
                       prefixIcon: const Icon(Icons.cake_rounded, color: AppColors.primary),
                     ),
                     validator: (value) {
@@ -140,7 +141,7 @@ class _PatientProfileSetupScreenState extends ConsumerState<PatientProfileSetupS
                     controller: _phoneController,
                     keyboardType: TextInputType.phone,
                     decoration: InputDecoration(
-                      labelText: lang == 'bn' ? 'রোগীর ফোন নাম্বার' : 'Patient\'s Phone Number',
+                      label: ShrinkToFit(child: Text(lang == 'bn' ? 'রোগীর ফোন নাম্বার' : 'Patient\'s Phone Number')),
                       prefixIcon: const Icon(Icons.phone_iphone_rounded, color: AppColors.primary),
                     ),
                     validator: (value) {
@@ -163,7 +164,9 @@ class _PatientProfileSetupScreenState extends ConsumerState<PatientProfileSetupS
                   child: TextFormField(
                     controller: _conditionsController,
                     decoration: InputDecoration(
-                      labelText: AppStrings.get('chronic_conditions', lang),
+                      label: ShrinkToFit(child: Text(AppStrings.get('chronic_conditions', lang))),
+                      helperText: AppStrings.get('chronic_conditions_example', lang),
+                      helperMaxLines: 2,
                       prefixIcon: const Icon(Icons.medical_services_rounded, color: AppColors.primary),
                     ),
                   ),
@@ -176,7 +179,7 @@ class _PatientProfileSetupScreenState extends ConsumerState<PatientProfileSetupS
                   child: TextFormField(
                     controller: _allergiesController,
                     decoration: InputDecoration(
-                      labelText: AppStrings.get('allergies', lang),
+                      label: ShrinkToFit(child: Text(AppStrings.get('allergies', lang))),
                       prefixIcon: const Icon(Icons.warning_amber_rounded, color: AppColors.primary),
                     ),
                   ),
@@ -190,7 +193,7 @@ class _PatientProfileSetupScreenState extends ConsumerState<PatientProfileSetupS
                     controller: _emergencyController,
                     keyboardType: TextInputType.phone,
                     decoration: InputDecoration(
-                      labelText: AppStrings.get('emergency_contact', lang),
+                      label: ShrinkToFit(child: Text(AppStrings.get('emergency_contact', lang))),
                       prefixIcon: const Icon(Icons.contact_phone_rounded, color: AppColors.primary),
                     ),
                     validator: (value) {

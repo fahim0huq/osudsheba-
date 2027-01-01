@@ -7,6 +7,7 @@ import '../../../core/services/family_service.dart';
 import '../../../core/services/mock_data_service.dart';
 import '../../../core/utils/care_view.dart';
 import '../../../shared/widgets/confirm_dialog.dart';
+import '../../../shared/widgets/fit_widgets.dart';
 
 /// The two halves of family sharing shown in the Family tab. Every account has both:
 /// "People I look after" (I am a caregiver) and "My family" (who can see my medicines).
@@ -186,40 +187,61 @@ class _MemberTile extends ConsumerWidget {
       if (ok && service != null && uid != null) await service.removeFamily(myUid: uid, caregiverUid: member.uid);
     }
 
+    final avatar = CircleAvatar(
+      radius: 18,
+      backgroundColor: member.active ? AppColors.primaryLight : AppColors.warning.withValues(alpha: 0.12),
+      child: Icon(
+        member.active ? Icons.visibility_rounded : Icons.person_add_alt_1_rounded,
+        color: member.active ? AppColors.primary : AppColors.warning,
+        size: 20,
+      ),
+    );
+    final text = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(member.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15.5)),
+        Text(
+          member.active
+              ? t('আপনার ওষুধ দেখতে পারেন', 'Can see your medicines')
+              : t('দেখতে চাইছেন', 'Wants to see your medicines'),
+          style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+        ),
+      ],
+    );
+    final close = IconButton(
+      tooltip: member.active ? t('সরান', 'Remove') : t('বাতিল', 'Decline'),
+      icon: const Icon(Icons.close_rounded, color: AppColors.error),
+      onPressed: remove,
+    );
+    if (member.active) {
+      return _card(
+        child: Row(
+          children: [
+            avatar,
+            const SizedBox(width: 10),
+            Expanded(child: text),
+            close,
+          ],
+        ),
+      );
+    }
     return _card(
-      child: Row(
-        children: [
-          CircleAvatar(
-            radius: 18,
-            backgroundColor: member.active ? AppColors.primaryLight : AppColors.warning.withValues(alpha: 0.12),
-            child: Icon(member.active ? Icons.visibility_rounded : Icons.person_add_alt_1_rounded,
-                color: member.active ? AppColors.primary : AppColors.warning, size: 20),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(member.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15.5)),
-                Text(
-                  member.active ? t('আপনার ওষুধ দেখতে পারেন', 'Can see your medicines') : t('দেখতে চাইছেন', 'Wants to see your medicines'),
-                  style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
-                ),
-              ],
-            ),
-          ),
-          if (!member.active)
+      child: TextWithAction(
+        leading: avatar,
+        text: text,
+        actionWidth: 190,
+        action: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
             FilledButton(
               style: FilledButton.styleFrom(backgroundColor: AppColors.primary, minimumSize: const Size(0, 40)),
               onPressed: service == null || uid == null ? null : () => service.approve(myUid: uid, caregiverUid: member.uid),
               child: Text(t('অনুমতি দিন', 'Approve')),
             ),
-          IconButton(
-            tooltip: member.active ? t('সরান', 'Remove') : t('বাতিল', 'Decline'),
-            icon: const Icon(Icons.close_rounded, color: AppColors.error),
-            onPressed: remove,
-          ),
-        ],
+            close,
+          ],
+        ),
       ),
     );
   }

@@ -13,6 +13,7 @@ import '../../../shared/widgets/fade_slide_in.dart';
 import '../../../core/services/subscription_service.dart';
 import 'widgets/charge_waiting_card.dart';
 import 'widgets/verify_number_sheet.dart';
+import '../../../shared/widgets/fit_widgets.dart';
 
 class SubscriptionScreen extends ConsumerStatefulWidget {
   const SubscriptionScreen({super.key});
@@ -400,7 +401,7 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: Text(isBn ? 'প্রিমিয়াম সাবস্ক্রিপশন' : 'Premium Subscription'),
+        title: ShrinkToFit(child: Text(isBn ? 'প্রিমিয়াম সাবস্ক্রিপশন' : 'Premium Subscription')),
         backgroundColor: Colors.white,
         foregroundColor: AppColors.textPrimary,
         elevation: 0,
@@ -472,12 +473,10 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
                             child: const Icon(Icons.stars_rounded, color: Colors.amber, size: 28.0),
                           ),
                           const SizedBox(width: 12.0),
-                          Text(
-                            isBn ? 'ওষুধসেবা প্রিমিয়াম' : 'OsudSheba Premium',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 20.0,
-                              fontWeight: FontWeight.bold,
+                          Expanded(
+                            child: Text(
+                              isBn ? 'ওষুধসেবা প্রিমিয়াম' : 'OsudSheba Premium',
+                              style: const TextStyle(color: Colors.white, fontSize: 20.0, fontWeight: FontWeight.bold),
                             ),
                           ),
                         ],
@@ -500,8 +499,8 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
                           color: Colors.black.withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(10.0),
                         ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
+                        child: Wrap(
+                          crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
                             Text(
                               '৳${pricing.amount}',
@@ -621,9 +620,15 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
                         children: [
                           const Icon(Icons.sim_card_rounded, color: AppColors.primary, size: 22.0),
                           const SizedBox(width: 8.0),
-                          Text(
-                            isBn ? 'মোবাইল ব্যালেন্স থেকে সাবস্ক্রিপশন' : 'Direct Carrier Billing',
-                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15.0, color: AppColors.textPrimary),
+                          Expanded(
+                            child: Text(
+                              isBn ? 'মোবাইল ব্যালেন্স থেকে সাবস্ক্রিপশন' : 'Direct Carrier Billing',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 15.0,
+                                color: AppColors.textPrimary,
+                              ),
+                            ),
                           ),
                         ],
                       ),
@@ -678,6 +683,7 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
                           keyboardType: TextInputType.phone,
                           decoration: InputDecoration(
                             hintText: '018XXXXXXXX বা 016XXXXXXXX',
+                            hintMaxLines: 2,
                             prefixIcon: const Icon(Icons.phone_iphone_rounded, color: AppColors.primary),
                             filled: true,
                             fillColor: AppColors.background,
@@ -721,36 +727,41 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
                           ),
                         ),
                         const SizedBox(height: 12.0),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            TextButton(
-                              onPressed: _isLoading ? null : () {
-                                setState(() {
-                                  _isOtpSent = false;
-                                  _otpController.clear();
-                                  _errorMessage = null;
-                                });
-                              },
-                              child: Text(
-                                isBn ? 'নম্বর পরিবর্তন করুন' : 'Change Number',
-                                style: const TextStyle(color: AppColors.textSecondary, fontSize: 13.0),
-                              ),
-                            ),
-                            TextButton(
-                              onPressed: (_canResend && !_isLoading) ? _handleRequestOtp : null,
-                              child: Text(
-                                _canResend 
-                                  ? (isBn ? 'পুনরায় কোড পাঠান' : 'Resend Code')
-                                  : '${isBn ? 'পুনরায় পাঠান' : 'Resend in'} ($_countdownSeconds s)',
-                                style: TextStyle(
-                                  color: _canResend ? AppColors.primary : AppColors.textSecondary,
-                                  fontSize: 13.0,
-                                  fontWeight: FontWeight.bold,
+                        SizedBox(
+                          width: double.infinity,
+                          child: Wrap(
+                            alignment: WrapAlignment.spaceBetween,
+                            children: [
+                              TextButton(
+                                onPressed: _isLoading
+                                    ? null
+                                    : () {
+                                        setState(() {
+                                          _isOtpSent = false;
+                                          _otpController.clear();
+                                          _errorMessage = null;
+                                        });
+                                      },
+                                child: Text(
+                                  isBn ? 'নম্বর পরিবর্তন করুন' : 'Change Number',
+                                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 13.0),
                                 ),
                               ),
-                            ),
-                          ],
+                              TextButton(
+                                onPressed: (_canResend && !_isLoading) ? _handleRequestOtp : null,
+                                child: Text(
+                                  _canResend
+                                      ? (isBn ? 'পুনরায় কোড পাঠান' : 'Resend Code')
+                                      : '${isBn ? 'পুনরায় পাঠান' : 'Resend in'} ($_countdownSeconds s)',
+                                  style: TextStyle(
+                                    color: _canResend ? AppColors.primary : AppColors.textSecondary,
+                                    fontSize: 13.0,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                         const SizedBox(height: 12.0),
                         AppPrimaryButton(

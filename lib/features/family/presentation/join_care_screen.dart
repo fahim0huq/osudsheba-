@@ -7,6 +7,7 @@ import '../../../core/providers/family_providers.dart';
 import '../../../core/services/mock_data_service.dart';
 import '../../../shared/widgets/app_primary_button.dart';
 import 'invite_family_screen.dart';
+import '../../../shared/widgets/fit_widgets.dart';
 
 /// "I look after someone": enter the code they sent; they then approve the request.
 class JoinCareScreen extends ConsumerStatefulWidget {
@@ -58,7 +59,7 @@ class _JoinCareScreenState extends ConsumerState<JoinCareScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(_t('আমি দেখাশোনা করি', 'I look after someone')),
+        title: ShrinkToFit(child: Text(_t('আমি দেখাশোনা করি', 'I look after someone'))),
         backgroundColor: Colors.transparent,
         foregroundColor: AppColors.textPrimary,
         elevation: 0,

@@ -285,13 +285,9 @@ class _NextDoseCardState extends State<NextDoseCard> with TickerProviderStateMix
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             for (final m in shown) ...[
               Text('${m.name} ${m.strength}'.trim(),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.bold)),
               Text(
                   [doseLabel(m, lang), mealLabel(m.mealRelation, lang)].where((s) => s.isNotEmpty).join(' · '),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(color: Colors.white.withValues(alpha: 0.88), fontSize: 15)),
               if (m != shown.last) const SizedBox(height: 6),
             ],

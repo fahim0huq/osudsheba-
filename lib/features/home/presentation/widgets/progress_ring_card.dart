@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/time_label.dart';
+import '../../../../shared/widgets/fit_widgets.dart';
 
 /// Today's progress as a ring: "5/10 taken" in the middle, a sentence beside it.
 /// The ring fills smoothly from its last value when a dose is recorded.
@@ -64,9 +65,17 @@ class ProgressRingCard extends StatelessWidget {
                             style: const TextStyle(
                                 fontSize: 26, fontWeight: FontWeight.w800, color: AppColors.textPrimary, height: 1.1)),
                       ),
-                      Text(bn ? 'খাওয়া হয়েছে' : 'taken',
-                          maxLines: 1,
-                          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                      SizedBox(
+                        width: 74, // inside the ring
+                        child: ShrinkToFit(
+                          alignment: Alignment.center,
+                          child: Text(
+                            bn ? 'খাওয়া হয়েছে' : 'taken',
+                            maxLines: 1,
+                            style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 ),

@@ -114,7 +114,7 @@ Future<void> _loadRoboto() async {
   final dir = Directory('$root/bin/cache/artifacts/material_fonts');
   final loader = FontLoader('Roboto');
   for (final w in ['regular', 'medium', 'bold']) {
-    final f = File('${dir.path}/roboto-$w.ttf');
+    final f = File('${dir.path}/Roboto-${w[0].toUpperCase()}${w.substring(1)}.ttf');
     if (f.existsSync()) loader.addFont(Future.value(ByteData.sublistView(f.readAsBytesSync())));
   }
   await loader.load();

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/services/mock_data_service.dart';
 import 'widgets/all_medicines_tab.dart';
 import 'widgets/today_doses_tab.dart';
+import '../../../shared/widgets/fit_widgets.dart';
 
 /// Opened from the Home button. Two tabs:
 /// Today = every dose today by time, tick a circle to record it;
@@ -41,8 +41,12 @@ class _TodaysMedicinesScreenState extends ConsumerState<TodaysMedicinesScreen>
     final bn = ref.watch(appSettingsProvider).language == 'bn';
     return Scaffold(
       appBar: AppBar(
-        title: Text(bn ? 'আজকের ওষুধ' : "Today's medicines",
-            style: const TextStyle(fontSize: 21, fontWeight: FontWeight.bold)),
+        title: ShrinkToFit(
+          child: Text(
+            bn ? 'আজকের ওষুধ' : "Today's medicines",
+            style: const TextStyle(fontSize: 21, fontWeight: FontWeight.bold),
+          ),
+        ),
         backgroundColor: Colors.transparent,
         foregroundColor: AppColors.textPrimary,
         elevation: 0,
@@ -67,24 +71,15 @@ class _TodaysMedicinesScreenState extends ConsumerState<TodaysMedicinesScreen>
               labelStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
               unselectedLabelStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
               tabs: [
-                Tab(height: 44, text: bn ? 'আজ' : 'Today'),
-                Tab(height: 44, text: bn ? 'সব ওষুধ' : 'All medicines'),
+                Tab(height: 44, child: ShrinkToFit(child: Text(bn ? 'আজ' : 'Today'))),
+                Tab(height: 44, child: ShrinkToFit(child: Text(bn ? 'সব ওষুধ' : 'All medicines'))),
               ],
             ),
           ),
         ),
       ),
       body: TabBarView(controller: _tabs, children: const [TodayDosesTab(), AllMedicinesTab()]),
-      floatingActionButton: _tabs.index == 1
-          ? FloatingActionButton.extended(
-              onPressed: () => context.go('/add-medicine'),
-              backgroundColor: AppColors.primary,
-              foregroundColor: Colors.white,
-              icon: const Icon(Icons.add_circle_outline_rounded, size: 26),
-              label: Text(bn ? 'ওষুধ যোগ করুন' : 'Add medicine',
-                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
-            )
-          : null,
+      bottomNavigationBar: _tabs.index == 1 ? const AddMedicineBar() : null,
     );
   }
 }

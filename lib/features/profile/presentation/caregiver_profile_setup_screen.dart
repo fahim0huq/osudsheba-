@@ -6,6 +6,7 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/services/mock_data_service.dart';
 import '../../../shared/widgets/app_primary_button.dart';
 import '../../../shared/widgets/fade_slide_in.dart';
+import '../../../shared/widgets/fit_widgets.dart';
 
 class CaregiverProfileSetupScreen extends ConsumerStatefulWidget {
   const CaregiverProfileSetupScreen({super.key});
@@ -55,7 +56,7 @@ class _CaregiverProfileSetupScreenState extends ConsumerState<CaregiverProfileSe
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(lang == 'bn' ? 'রোগী তথ্য সেটআপ' : 'Patient Setup (Caregiver)'),
+        title: ShrinkToFit(child: Text(lang == 'bn' ? 'রোগী তথ্য সেটআপ' : 'Patient Setup (Caregiver)')),
         backgroundColor: Colors.transparent,
         foregroundColor: AppColors.textPrimary,
         elevation: 0,
@@ -101,7 +102,7 @@ class _CaregiverProfileSetupScreenState extends ConsumerState<CaregiverProfileSe
                   child: TextFormField(
                     controller: _patientNameController,
                     decoration: InputDecoration(
-                      labelText: lang == 'bn' ? 'রোগীর পূর্ণ নাম' : 'Patient\'s Full Name',
+                      label: ShrinkToFit(child: Text(lang == 'bn' ? 'রোগীর পূর্ণ নাম' : 'Patient\'s Full Name')),
                       prefixIcon: const Icon(Icons.person_rounded, color: AppColors.primary),
                     ),
                     validator: (value) {
@@ -121,7 +122,7 @@ class _CaregiverProfileSetupScreenState extends ConsumerState<CaregiverProfileSe
                     controller: _patientAgeController,
                     keyboardType: TextInputType.number,
                     decoration: InputDecoration(
-                      labelText: lang == 'bn' ? 'রোগীর বয়স' : 'Patient\'s Age',
+                      label: ShrinkToFit(child: Text(lang == 'bn' ? 'রোগীর বয়স' : 'Patient\'s Age')),
                       prefixIcon: const Icon(Icons.cake_rounded, color: AppColors.primary),
                     ),
                     validator: (value) {
@@ -145,7 +146,7 @@ class _CaregiverProfileSetupScreenState extends ConsumerState<CaregiverProfileSe
                     controller: _patientPhoneController,
                     keyboardType: TextInputType.phone,
                     decoration: InputDecoration(
-                      labelText: lang == 'bn' ? 'রোগীর ফোন নাম্বার' : 'Patient\'s Phone Number',
+                      label: ShrinkToFit(child: Text(lang == 'bn' ? 'রোগীর ফোন নাম্বার' : 'Patient\'s Phone Number')),
                       prefixIcon: const Icon(Icons.phone_iphone_rounded, color: AppColors.primary),
                     ),
                     validator: (value) {
@@ -182,7 +183,7 @@ class _CaregiverProfileSetupScreenState extends ConsumerState<CaregiverProfileSe
                   child: TextFormField(
                     controller: _caregiverNameController,
                     decoration: InputDecoration(
-                      labelText: lang == 'bn' ? 'আপনার নাম' : 'Your Name',
+                      label: ShrinkToFit(child: Text(lang == 'bn' ? 'আপনার নাম' : 'Your Name')),
                       prefixIcon: const Icon(Icons.badge_rounded, color: AppColors.primary),
                     ),
                     validator: (value) {
@@ -201,7 +202,13 @@ class _CaregiverProfileSetupScreenState extends ConsumerState<CaregiverProfileSe
                   child: TextFormField(
                     controller: _relationshipController,
                     decoration: InputDecoration(
-                      labelText: lang == 'bn' ? 'রোগীর সাথে আপনার সম্পর্ক (যেমন: বাবা, মা)' : 'Relationship to Patient (e.g. Father, Mother)',
+                      label: ShrinkToFit(
+                        child: Text(
+                          lang == 'bn'
+                              ? 'রোগীর সাথে আপনার সম্পর্ক (যেমন: বাবা, মা)'
+                              : 'Relationship to Patient (e.g. Father, Mother)',
+                        ),
+                      ),
                       prefixIcon: const Icon(Icons.family_restroom_rounded, color: AppColors.primary),
                     ),
                     validator: (value) {
@@ -221,7 +228,13 @@ class _CaregiverProfileSetupScreenState extends ConsumerState<CaregiverProfileSe
                     controller: _caregiverPhoneController,
                     keyboardType: TextInputType.phone,
                     decoration: InputDecoration(
-                      labelText: lang == 'bn' ? 'আপনার মোবাইল নম্বর (জরুরী সতর্কবার্তার জন্য)' : 'Your Phone Number (For alerts)',
+                      label: ShrinkToFit(
+                        child: Text(
+                          lang == 'bn'
+                              ? 'আপনার মোবাইল নম্বর (জরুরী সতর্কবার্তার জন্য)'
+                              : 'Your Phone Number (For alerts)',
+                        ),
+                      ),
                       prefixIcon: const Icon(Icons.contact_phone_rounded, color: AppColors.primary),
                     ),
                     validator: (value) {

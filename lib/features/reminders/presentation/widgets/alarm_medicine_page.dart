@@ -61,6 +61,8 @@ class AlarmMedicinePage extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: LayoutBuilder(
         builder: (context, box) {
+          // Small phone: a small photo next to the name, so what to take is seen without scrolling.
+          if (box.maxHeight < 300) return _compact(bn, how);
           final photoHeight = (box.maxHeight * 0.55).clamp(120.0, 300.0);
           return SingleChildScrollView(
             child: Column(
@@ -117,6 +119,59 @@ class AlarmMedicinePage extends StatelessWidget {
             ),
           );
         },
+      ),
+    );
+  }
+
+  Widget _compact(bool bn, String how) {
+    final note = medicine.instruction.trim();
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.5, // these letters are already large
+      child: Center(
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  SizedBox(
+                    width: 64,
+                    child: taken
+                        ? const Icon(Icons.check_circle_rounded, color: Colors.white, size: 60)
+                        : MedicinePhoto(medicine: medicine, height: 64, radius: 16),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      '${medicine.name} ${medicine.strength}'.trim(),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 24,
+                        fontWeight: FontWeight.w800,
+                        height: 1.2,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              if (taken)
+                Text(
+                  bn ? 'খাওয়া হয়েছে' : 'Taken',
+                  style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
+                ),
+              if (how.isNotEmpty)
+                Text(
+                  how,
+                  style: const TextStyle(color: Color(0xFFD1FAE5), fontSize: 20, fontWeight: FontWeight.w600),
+                ),
+              if (note.isNotEmpty) ...[
+                const SizedBox(height: 4),
+                Text(note, style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 16)),
+              ],
+            ],
+          ),
+        ),
       ),
     );
   }

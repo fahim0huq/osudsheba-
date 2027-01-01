@@ -4,6 +4,8 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/services/mock_data_service.dart';
 import '../../../core/models/mock_models.dart';
 import '../../../shared/widgets/fade_slide_in.dart';
+import '../../../shared/widgets/fit_widgets.dart';
+import '../../medicines/presentation/widgets/medicine_form_parts.dart';
 
 class CaregiverPatientDetailScreen extends ConsumerWidget {
   const CaregiverPatientDetailScreen({super.key});
@@ -61,7 +63,7 @@ class CaregiverPatientDetailScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(title),
+        title: ShrinkToFit(child: Text(title)),
         backgroundColor: Colors.transparent,
         foregroundColor: AppColors.textPrimary,
         elevation: 0,
@@ -138,7 +140,7 @@ class CaregiverPatientDetailScreen extends ConsumerWidget {
                   children: [
                     Expanded(
                       child: Container(
-                        padding: const EdgeInsets.all(14.0),
+                        padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 14.0),
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(16.0),
@@ -163,7 +165,7 @@ class CaregiverPatientDetailScreen extends ConsumerWidget {
                     const SizedBox(width: 10.0),
                     Expanded(
                       child: Container(
-                        padding: const EdgeInsets.all(14.0),
+                        padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 14.0),
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(16.0),
@@ -179,8 +181,7 @@ class CaregiverPatientDetailScreen extends ConsumerWidget {
                             const SizedBox(height: 6.0),
                             Text(
                               missedDoseText,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.center,
                               style: TextStyle(
                                 fontSize: 13.5,
                                 fontWeight: FontWeight.bold,
@@ -252,6 +253,20 @@ class CaregiverPatientDetailScreen extends ConsumerWidget {
                     if (med.status == 'Missed') statusColor = AppColors.error;
                     if (med.status == 'Skipped') statusColor = AppColors.textSecondary;
 
+                    // On a narrow phone or at large text the badge goes under the name.
+                    final stacked = useStackedFormLayout(context);
+                    final badge = Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 6.0),
+                      decoration: BoxDecoration(
+                        color: statusColor.withValues(alpha: 0.08),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        med.status,
+                        style: TextStyle(color: statusColor, fontSize: 13.5, fontWeight: FontWeight.bold),
+                      ),
+                    );
+
                     return Container(
                       margin: const EdgeInsets.only(bottom: 10.0),
                       padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 12.0),
@@ -284,20 +299,11 @@ class CaregiverPatientDetailScreen extends ConsumerWidget {
                                   'Schedule: ${med.times.join(", ")}',
                                   style: const TextStyle(fontSize: 13.5, color: AppColors.textSecondary, fontWeight: FontWeight.w500),
                                 ),
+                                if (stacked) ...[const SizedBox(height: 6), badge],
                               ],
                             ),
                           ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 6.0),
-                            decoration: BoxDecoration(
-                              color: statusColor.withValues(alpha: 0.08),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Text(
-                              med.status,
-                              style: TextStyle(color: statusColor, fontSize: 13.5, fontWeight: FontWeight.bold),
-                            ),
-                          ),
+                          if (!stacked) badge,
                         ],
                       ),
                     );
@@ -312,22 +318,17 @@ class CaregiverPatientDetailScreen extends ConsumerWidget {
   }
 
   Widget _buildProfileRow(String label, String value) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return SideBySide(
+      minWidth: 118,
+      stackGap: 2,
       children: [
-        Expanded(
-          flex: 4,
-          child: Text(
-            label,
-            style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.textSecondary, fontSize: 13.5),
-          ),
+        Text(
+          label,
+          style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.textSecondary, fontSize: 13.5),
         ),
-        Expanded(
-          flex: 6,
-          child: Text(
-            value.isNotEmpty ? value : 'None reported',
-            style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.textPrimary, fontSize: 13.5),
-          ),
+        Text(
+          value.isNotEmpty ? value : 'None reported',
+          style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.textPrimary, fontSize: 13.5),
         ),
       ],
     );

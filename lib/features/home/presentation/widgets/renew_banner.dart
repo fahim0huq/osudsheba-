@@ -23,7 +23,9 @@ class RenewBanner extends ConsumerWidget {
     if (sub == null || sub.isEntitled || sub.isPending || sub.state == SubscriptionState.error) {
       return const SizedBox.shrink();
     }
-    final bn = ref.watch(appSettingsProvider).language == 'bn';
+    final settings = ref.watch(appSettingsProvider);
+    final bn = settings.language == 'bn';
+    final remindersOn = settings.appNotificationsEnabled;
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: Material(
@@ -39,9 +41,13 @@ class RenewBanner extends ConsumerWidget {
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                bn
-                    ? 'সাবস্ক্রিপশন বন্ধ। রিমাইন্ডার চলবে; ওষুধ যোগ বা বদলাতে আবার চালু করুন।'
-                    : 'Subscription off. Reminders keep working; renew to add or change medicines.',
+                remindersOn
+                    ? (bn
+                        ? 'সাবস্ক্রিপশন বন্ধ। রিমাইন্ডার চলবে; ওষুধ যোগ বা বদলাতে আবার চালু করুন।'
+                        : 'Subscription off. Reminders keep working; renew to add or change medicines.')
+                    : (bn
+                        ? 'সাবস্ক্রিপশন ও রিমাইন্ডার দুটোই বন্ধ। ওষুধের অ্যালার্ম বাজবে না।'
+                        : 'Subscription and reminders are off. Medicine alarms will not ring.'),
                 style: const TextStyle(fontSize: 14.5, height: 1.3, color: AppColors.textPrimary),
               ),
             ),

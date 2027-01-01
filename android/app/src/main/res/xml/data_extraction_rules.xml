@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+. The lists of set alarms stay on the phone that set them. Android's backup
+     used to bring them back when the app was installed again, and the next restart switched
+     the old alarms on, even with nobody signed in. Alarms are rebuilt from the medicine list
+     once someone signs in, so nothing is lost by leaving these out.
+       scheduled_notifications.xml: flutter_local_notifications
+       alarm_launches.xml: AlarmLaunch.kt -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="scheduled_notifications.xml" />
+        <exclude domain="sharedpref" path="alarm_launches.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="scheduled_notifications.xml" />
+        <exclude domain="sharedpref" path="alarm_launches.xml" />
+    </device-transfer>
+</data-extraction-rules>

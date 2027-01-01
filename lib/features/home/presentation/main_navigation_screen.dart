@@ -10,6 +10,7 @@ import '../../medicines/presentation/add_medicine_screen.dart';
 import '../../prescription/presentation/upload_prescription_screen.dart';
 import '../../medicines/presentation/manage_medicines_screen.dart';
 import '../../caregiver/presentation/caregiver_dashboard_screen.dart';
+import '../../../shared/widgets/fit_widgets.dart';
 
 class MainNavigationScreen extends ConsumerStatefulWidget {
   /// The router's tab shell. Tests build the screen without one ([initialTab] then picks
@@ -149,7 +150,7 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
                       duration: const Duration(milliseconds: 220),
                       curve: Curves.easeInOutCubic,
                       padding: EdgeInsets.symmetric(
-                        horizontal: isSelected ? 12.0 : 8.0,
+                        horizontal: isSelected ? 3.0 : 2.0,
                         vertical: 4.0,
                       ),
                       decoration: BoxDecoration(
@@ -186,7 +187,7 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
                           AnimatedDefaultTextStyle(
                             duration: const Duration(milliseconds: 200),
                             curve: Curves.easeInOut,
-                            style: TextStyle(
+                            style: Theme.of(context).textTheme.labelMedium!.copyWith(
                               fontSize: 13.0,
                               fontWeight: isSelected
                                   ? FontWeight.w700
@@ -196,10 +197,9 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
                                   : AppColors.textSecondary,
                               letterSpacing: isSelected ? -0.2 : -0.1,
                             ),
-                            child: Text(
-                              tab['label'] as String,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                            child: ShrinkToFit(
+                              alignment: Alignment.center,
+                              child: Text(tab['label'] as String, maxLines: 1),
                             ),
                           ),
                         ],

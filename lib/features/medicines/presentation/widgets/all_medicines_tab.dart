@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/models/mock_models.dart';
 import '../../../../core/services/mock_data_service.dart';
@@ -7,6 +8,7 @@ import '../../../../core/utils/dose_text.dart';
 import '../../../../core/utils/time_label.dart';
 import 'medicine_actions_sheet.dart';
 import 'stock_card.dart';
+import '../../../../shared/widgets/app_primary_button.dart';
 
 /// Every saved medicine: search, then Running / Paused / Finished. Tap one (or ⋮)
 /// for its sheet: today's dose, details, edit, pause and delete.
@@ -37,13 +39,14 @@ class _AllMedicinesTabState extends ConsumerState<AllMedicinesTab> {
     ];
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 110), // room for the Add button
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
       children: [
         TextField(
           onChanged: (v) => setState(() => _query = v),
           style: const TextStyle(fontSize: 17),
           decoration: InputDecoration(
             hintText: bn ? 'ওষুধ খুঁজুন' : 'Search medicines',
+            hintMaxLines: 2,
             prefixIcon: const Icon(Icons.search_rounded),
             filled: true,
             fillColor: AppColors.surface,
@@ -120,6 +123,28 @@ class _MedicineRow extends ConsumerWidget {
               ]),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "Add medicine" under the list, in its own space: as a floating button it hid the medicines
+/// behind it, which on a small phone was most of a card.
+class AddMedicineBar extends ConsumerWidget {
+  const AddMedicineBar({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final bn = ref.watch(appSettingsProvider).language == 'bn';
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
+        child: AppPrimaryButton(
+          text: bn ? 'ওষুধ যোগ করুন' : 'Add medicine',
+          icon: Icons.add_circle_outline_rounded,
+          onPressed: () => context.go('/add-medicine'),
         ),
       ),
     );

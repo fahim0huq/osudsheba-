@@ -38,8 +38,6 @@ class AppSecondaryButton extends StatelessWidget {
             child: Text(
               text,
               textAlign: TextAlign.center,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
               style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, height: 1.2),
             ),
           ),

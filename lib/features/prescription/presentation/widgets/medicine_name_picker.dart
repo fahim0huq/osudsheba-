@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/models/mock_models.dart';
 import '../../../../core/services/scan/medicine_catalog.dart';
+import '../../../../shared/widgets/fit_widgets.dart';
 
 /// The medicine the person chose: from the list ([entry] set) or typed as is.
 class NamePick {
@@ -84,13 +85,14 @@ class _MedicineNamePickerState extends State<MedicineNamePicker> {
           decoration: InputDecoration(
             isDense: true,
             prefixIcon: const Icon(Icons.search_rounded, color: AppColors.primary),
-            labelText: bn ? 'ওষুধের নাম (প্রথম কয়েকটি অক্ষর)' : 'Medicine name (first letters)',
+            label: ShrinkToFit(child: Text(bn ? 'ওষুধের নাম (প্রথম কয়েকটি অক্ষর)' : 'Medicine name (first letters)')),
+            helperMaxLines: 2,
             helperText: widget.catalog == null ? (bn ? 'তালিকা খোলা হচ্ছে…' : 'Loading the medicine list…') : null,
           ),
         ),
         const SizedBox(height: 6),
         SizedBox(
-          height: 40,
+          height: MediaQuery.textScalerOf(context).scale(34).clamp(40, 72).toDouble(),
           child: ListView(
             scrollDirection: Axis.horizontal,
             children: entry == null

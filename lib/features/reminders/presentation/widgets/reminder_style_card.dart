@@ -103,7 +103,7 @@ class _ReminderStyleCardState extends ConsumerState<ReminderStyleCard> with Widg
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size(double.infinity, 52),
                 foregroundColor: AppColors.error,
-                textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                textStyle: Theme.of(context).textTheme.labelLarge!.copyWith(fontSize: 16, fontWeight: FontWeight.bold),
               ),
             ),
           ],

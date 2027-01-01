@@ -5,6 +5,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/services/mock_data_service.dart';
 import '../../../shared/widgets/app_primary_button.dart';
 import '../../../shared/widgets/fade_slide_in.dart';
+import '../../../shared/widgets/fit_widgets.dart';
 
 class LanguageSelectionScreen extends ConsumerWidget {
   const LanguageSelectionScreen({super.key});
@@ -16,75 +17,78 @@ class LanguageSelectionScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Language / ভাষা'),
+        title: const ShrinkToFit(child: Text('Language / ভাষা')),
         backgroundColor: Colors.transparent,
         foregroundColor: AppColors.textPrimary,
         elevation: 0,
         scrolledUnderElevation: 0,
       ),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 20.0),
-              FadeSlideIn(
-                child: Text(
-                  'Select Language\nভাষা নির্বাচন করুন',
-                  style: Theme.of(context).textTheme.displayMedium?.copyWith(
-                        color: AppColors.primaryDark,
-                        fontWeight: FontWeight.bold,
-                        height: 1.3,
+        child: Column(
+          children: [
+            // Scrolls on small phones; the button below always stays in view.
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SizedBox(height: 20.0),
+                    FadeSlideIn(
+                      child: Text(
+                        'Select Language\nভাষা নির্বাচন করুন',
+                        style: Theme.of(context).textTheme.displayMedium?.copyWith(
+                          color: AppColors.primaryDark,
+                          fontWeight: FontWeight.bold,
+                          height: 1.3,
+                        ),
                       ),
+                    ),
+                    const SizedBox(height: 12.0),
+                    FadeSlideIn(
+                      delay: const Duration(milliseconds: 150),
+                      child: const Text(
+                        'Choose your preferred language for reminders and prescription scanning.',
+                        style: TextStyle(color: AppColors.textSecondary, fontSize: 15.0, fontWeight: FontWeight.w400),
+                      ),
+                    ),
+                    const SizedBox(height: 40.0),
+
+                    // Bangla Option Card
+                    FadeSlideIn(
+                      delay: const Duration(milliseconds: 300),
+                      child: _buildLanguageCard(
+                        context,
+                        title: 'বাংলা (Bengali)',
+                        subtitle: 'রিমাইন্ডার এবং অ্যাপ ব্যবহার করুন বাংলায়',
+                        isSelected: selectedLang == 'bn',
+                        onTap: () {
+                          ref.read(appSettingsProvider.notifier).setLanguage('bn');
+                        },
+                      ),
+                    ),
+                    const SizedBox(height: 16.0),
+
+                    // English Option Card
+                    FadeSlideIn(
+                      delay: const Duration(milliseconds: 450),
+                      child: _buildLanguageCard(
+                        context,
+                        title: 'English',
+                        subtitle: 'Use reminders and app in English',
+                        isSelected: selectedLang == 'en',
+                        onTap: () {
+                          ref.read(appSettingsProvider.notifier).setLanguage('en');
+                        },
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 12.0),
-              FadeSlideIn(
-                delay: const Duration(milliseconds: 150),
-                child: const Text(
-                  'Choose your preferred language for reminders and prescription scanning.',
-                  style: TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 15.0,
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 40.0),
-              
-              // Bangla Option Card
-              FadeSlideIn(
-                delay: const Duration(milliseconds: 300),
-                child: _buildLanguageCard(
-                  context,
-                  title: 'বাংলা (Bengali)',
-                  subtitle: 'রিমাইন্ডার এবং অ্যাপ ব্যবহার করুন বাংলায়',
-                  isSelected: selectedLang == 'bn',
-                  onTap: () {
-                    ref.read(appSettingsProvider.notifier).setLanguage('bn');
-                  },
-                ),
-              ),
-              const SizedBox(height: 16.0),
-              
-              // English Option Card
-              FadeSlideIn(
-                delay: const Duration(milliseconds: 450),
-                child: _buildLanguageCard(
-                  context,
-                  title: 'English',
-                  subtitle: 'Use reminders and app in English',
-                  isSelected: selectedLang == 'en',
-                  onTap: () {
-                    ref.read(appSettingsProvider.notifier).setLanguage('en');
-                  },
-                ),
-              ),
-              
-              const Spacer(),
-              
-              FadeSlideIn(
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24.0, 8.0, 24.0, 24.0),
+              child: FadeSlideIn(
                 delay: const Duration(milliseconds: 600),
                 child: AppPrimaryButton(
                   text: selectedLang == 'bn' ? 'এগিয়ে যান' : 'Continue',
@@ -94,9 +98,8 @@ class LanguageSelectionScreen extends ConsumerWidget {
                   },
                 ),
               ),
-              const SizedBox(height: 16.0),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

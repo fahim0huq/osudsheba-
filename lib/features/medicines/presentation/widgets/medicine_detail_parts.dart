@@ -130,17 +130,16 @@ class MedicineDetailFacts extends StatelessWidget {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text.rich(
-                    TextSpan(children: [
-                      TextSpan(
-                        text: '${rows[i].$2}: ',
-                        style: const TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w600),
-                      ),
-                      TextSpan(text: rows[i].$3),
-                    ]),
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                        fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                    TextSpan(
+                      children: [
+                        TextSpan(
+                          text: '${rows[i].$2}: ',
+                          style: const TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w600),
+                        ),
+                        TextSpan(text: rows[i].$3),
+                      ],
+                    ),
+                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
                   ),
                 ),
               ],

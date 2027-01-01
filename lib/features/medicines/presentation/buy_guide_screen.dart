@@ -10,6 +10,7 @@ import '../../../core/utils/time_label.dart';
 import '../../../shared/widgets/app_primary_button.dart';
 import 'widgets/add_medicine_parts.dart';
 import 'widgets/stock_card.dart';
+import '../../../shared/widgets/fit_widgets.dart';
 
 /// "What to buy": opened from the low-stock reminder or the medicine page. Shows the medicine,
 /// how much to buy, a large view to show at the pharmacy, and "I bought it".
@@ -31,7 +32,7 @@ class BuyGuideScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: const Color(0xFFF2F6F5),
       appBar: AppBar(
-        title: Text(bn ? 'কী কিনবেন' : 'What to buy'),
+        title: ShrinkToFit(child: Text(bn ? 'কী কিনবেন' : 'What to buy')),
         backgroundColor: Colors.transparent,
         foregroundColor: AppColors.textPrimary,
         elevation: 0,
@@ -158,31 +159,30 @@ class BuyGuideScreen extends ConsumerWidget {
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-          child: Row(
+          child: SideBySide(
+            minWidth: 155,
             children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
-                  icon: const Icon(Icons.storefront_rounded),
-                  label: Text(bn ? 'দোকানে দেখান' : 'Show at pharmacy'),
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      fullscreenDialog: true,
-                      builder: (_) => _PharmacyView(medicine: m, amount: buy.amount, lang: lang),
-                    ),
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(0, 56),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                ),
+                icon: const Icon(Icons.storefront_rounded),
+                label: Text(bn ? 'দোকানে দেখান' : 'Show at pharmacy'),
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    fullscreenDialog: true,
+                    builder: (_) => _PharmacyView(medicine: m, amount: buy.amount, lang: lang),
                   ),
                 ),
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: AppPrimaryButton(
-                  text: bn ? 'কিনেছি' : 'Bought',
-                  icon: Icons.add_shopping_cart_rounded,
-                  onPressed: () async {
-                    final done = await recordPurchase(context, ref, m, lang);
-                    if (done && context.mounted && Navigator.of(context).canPop()) Navigator.of(context).pop();
-                  },
-                ),
+              AppPrimaryButton(
+                text: bn ? 'কিনেছি' : 'Bought',
+                icon: Icons.add_shopping_cart_rounded,
+                onPressed: () async {
+                  final done = await recordPurchase(context, ref, m, lang);
+                  if (done && context.mounted && Navigator.of(context).canPop()) Navigator.of(context).pop();
+                },
               ),
             ],
           ),

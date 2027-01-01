@@ -5,6 +5,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/models/mock_models.dart';
 import '../../../../core/utils/time_utils.dart';
 import '../../../../shared/widgets/tap_area.dart';
+import '../../../../shared/widgets/fit_widgets.dart';
 
 /// Compact building blocks shared by the Add and Edit Medicine forms, sized so the whole
 /// form fits on one screen on normal phones (see test/add_medicine_fit_test.dart).
@@ -18,7 +19,7 @@ bool useStackedFormLayout(BuildContext context) =>
 /// Compact field style: about 52px tall, still above the 48px touch-target minimum.
 InputDecoration compactFieldDecoration(String label, {String? hint, IconData? icon, String? suffix}) {
   return InputDecoration(
-    labelText: label,
+    label: ShrinkToFit(child: Text(label)),
     hintText: hint,
     suffixText: suffix,
     isDense: true,
@@ -154,7 +155,7 @@ class MedicineFormPicker extends StatelessWidget {
                   children: [
                     Icon(form.icon, size: 15, color: isSelected ? Colors.white : AppColors.primary),
                     const SizedBox(width: 4),
-                    Flexible(child: label),
+                    Flexible(child: ShrinkToFit(child: label)),
                   ],
                 )
               : FittedBox(fit: BoxFit.scaleDown, child: label),
@@ -186,11 +187,12 @@ class MealRelationDropdown extends StatelessWidget {
       initialValue: _labelsBn.containsKey(value) ? value : 'None',
       decoration: compactFieldDecoration(bn ? 'খাবার' : 'Meal'),
       items: _labelsBn.keys
-          .map((val) => DropdownMenuItem(
-                value: val,
-                child: Text(bn ? _labelsBn[val]! : (val == 'None' ? 'Any time' : val),
-                    overflow: TextOverflow.ellipsis),
-              ))
+          .map(
+            (val) => DropdownMenuItem(
+              value: val,
+              child: ShrinkToFit(child: Text(bn ? _labelsBn[val]! : (val == 'None' ? 'Any time' : val))),
+            ),
+          )
           .toList(),
       onChanged: (val) {
         if (val != null) onChanged(val);

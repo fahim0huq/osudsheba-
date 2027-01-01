@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/services/mock_data_service.dart';
 import '../../../../core/services/phone_link_service.dart';
+import '../../../../shared/widgets/fit_widgets.dart';
 
 /// Top of the subscribe screen: for people who already subscribed on the website, by SMS or
 /// by USSD. Verifying the number links that subscription to this account, with no new charge.
@@ -23,24 +24,20 @@ class VerifyNumberCard extends ConsumerWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
-        child: Row(children: [
-          const Icon(Icons.verified_user_rounded, color: AppColors.primary, size: 28),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(bn ? 'আগেই সাবস্ক্রাইব করেছেন?' : 'Already subscribed?',
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.primaryDark)),
-              const SizedBox(height: 2),
-              Text(
-                bn
-                    ? 'ওয়েবসাইট, SMS বা USSD-তে করলে নম্বরটি যাচাই করুন। নতুন করে টাকা কাটবে না।'
-                    : 'On the website, by SMS or USSD? Verify your number. No new charge.',
-                style: const TextStyle(fontSize: 13.5, height: 1.3, color: AppColors.textSecondary),
-              ),
-            ]),
-          ),
-          const SizedBox(width: 8),
-          FilledButton(
+        child: TextWithAction(
+          leading: const Icon(Icons.verified_user_rounded, color: AppColors.primary, size: 28),
+          text: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(bn ? 'আগেই সাবস্ক্রাইব করেছেন?' : 'Already subscribed?',
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.primaryDark)),
+            const SizedBox(height: 2),
+            Text(
+              bn
+                  ? 'ওয়েবসাইট, SMS বা USSD-তে করলে নম্বরটি যাচাই করুন। নতুন করে টাকা কাটবে না।'
+                  : 'On the website, by SMS or USSD? Verify your number. No new charge.',
+              style: const TextStyle(fontSize: 13.5, height: 1.3, color: AppColors.textSecondary),
+            ),
+          ]),
+          action: FilledButton(
             onPressed: () async {
               final phone = await showVerifyNumberSheet(context);
               if (phone != null) onVerified(phone);
@@ -52,7 +49,7 @@ class VerifyNumberCard extends ConsumerWidget {
             ),
             child: Text(bn ? 'যাচাই করুন' : 'Verify', style: const TextStyle(fontWeight: FontWeight.bold)),
           ),
-        ]),
+        ),
       ),
     );
   }
@@ -147,7 +144,7 @@ class _VerifyNumberSheetState extends ConsumerState<_VerifyNumberSheet> {
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
     );
     return SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(bn ? 'আপনার নম্বর যাচাই করুন' : 'Verify your number',
@@ -176,7 +173,7 @@ class _VerifyNumberSheetState extends ConsumerState<_VerifyNumberSheet> {
               keyboardType: TextInputType.number,
               maxLength: 6,
               style: const TextStyle(fontSize: 22, letterSpacing: 6, fontWeight: FontWeight.bold),
-              decoration: field.copyWith(hintText: '••••••', counterText: '', labelText: bn ? 'SMS কোড' : 'SMS code'),
+              decoration: field.copyWith(hintText: '••••••', counterText: '', label: ShrinkToFit(child: Text(bn ? 'SMS কোড' : 'SMS code'))),
             ),
           ],
           if (_error != null) ...[

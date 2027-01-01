@@ -10,6 +10,7 @@ import '../../../core/services/auth_service.dart';
 import '../../../core/services/phone_sign_in_service.dart';
 import '../../../shared/widgets/app_primary_button.dart';
 import '../../../shared/widgets/fade_slide_in.dart';
+import '../../../shared/widgets/fit_widgets.dart';
 
 enum PhoneVerificationStep { phoneInput, otpInput }
 
@@ -283,7 +284,7 @@ class _PhoneVerificationScreenState extends ConsumerState<PhoneVerificationScree
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(AppStrings.get('phone_verify_title', lang)),
+        title: ShrinkToFit(child: Text(AppStrings.get('phone_verify_title', lang))),
         backgroundColor: Colors.transparent,
         foregroundColor: AppColors.textPrimary,
         elevation: 0,
@@ -397,8 +398,9 @@ class _PhoneVerificationScreenState extends ConsumerState<PhoneVerificationScree
                 prefixText: '+880 ',
                 prefixStyle: const TextStyle(fontSize: 16.0, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
                 hintText: AppStrings.get('phone_hint', lang),
-                hintStyle: const TextStyle(color: Colors.grey, fontSize: 15.0, letterSpacing: 1.0),
-                contentPadding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10.0),
+                hintMaxLines: 2,
+                hintStyle: const TextStyle(color: Colors.grey, fontSize: 13.0),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 10.0),
               ),
               validator: (value) {
                 if (value == null || value.trim().isEmpty) {
@@ -414,7 +416,7 @@ class _PhoneVerificationScreenState extends ConsumerState<PhoneVerificationScree
               },
             ),
           ),
-          const Expanded(child: SizedBox(height: 16.0)),
+          const SizedBox(height: 24.0),
 
           FadeSlideIn(
             delay: const Duration(milliseconds: 400),
@@ -510,40 +512,43 @@ class _PhoneVerificationScreenState extends ConsumerState<PhoneVerificationScree
 
         // OTP inputs
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          // The six boxes share the width, and grow with larger text instead of cutting digits.
+          mainAxisAlignment: MainAxisAlignment.center,
           children: List.generate(6, (index) {
-            return SizedBox(
-              width: 44.0,
-              height: 48.0,
-              child: TextFormField(
-                controller: _otpControllers[index],
-                focusNode: _otpFocusNodes[index],
-                keyboardType: TextInputType.number,
-                inputFormatters: [
-                  FilteringTextInputFormatter.digitsOnly,
-                  LengthLimitingTextInputFormatter(2), // Allow paste trigger
-                ],
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 20.0, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
-                decoration: InputDecoration(
-                  counterText: '',
-                  contentPadding: const EdgeInsets.symmetric(vertical: 10.0),
-                  fillColor: Colors.white,
-                  filled: true,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12.0),
-                    borderSide: const BorderSide(color: AppColors.border, width: 1.0),
+            return Flexible(
+              child: Container(
+                constraints: const BoxConstraints(maxWidth: 48.0, minHeight: 48.0),
+                margin: const EdgeInsets.symmetric(horizontal: 2.0),
+                child: TextFormField(
+                  controller: _otpControllers[index],
+                  focusNode: _otpFocusNodes[index],
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(2), // Allow paste trigger
+                  ],
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 20.0, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                  decoration: InputDecoration(
+                    counterText: '',
+                    contentPadding: const EdgeInsets.symmetric(vertical: 10.0),
+                    fillColor: Colors.white,
+                    filled: true,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12.0),
+                      borderSide: const BorderSide(color: AppColors.border, width: 1.0),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12.0),
+                      borderSide: const BorderSide(color: AppColors.border, width: 1.0),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12.0),
+                      borderSide: const BorderSide(color: AppColors.primary, width: 1.8),
+                    ),
                   ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12.0),
-                    borderSide: const BorderSide(color: AppColors.border, width: 1.0),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12.0),
-                    borderSide: const BorderSide(color: AppColors.primary, width: 1.8),
-                  ),
+                  onChanged: (value) => _onOtpChanged(value, index),
                 ),
-                onChanged: (value) => _onOtpChanged(value, index),
               ),
             );
           }),
@@ -574,7 +579,7 @@ class _PhoneVerificationScreenState extends ConsumerState<PhoneVerificationScree
                   ),
                 ),
         ),
-        const Expanded(child: SizedBox(height: 16.0)),
+        const SizedBox(height: 24.0),
 
         // Verify button
         AppPrimaryButton(

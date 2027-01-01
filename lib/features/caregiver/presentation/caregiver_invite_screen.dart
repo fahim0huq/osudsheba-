@@ -6,6 +6,7 @@ import '../../../core/services/mock_data_service.dart';
 import '../../../core/services/phone_actions.dart';
 import '../../../shared/widgets/app_primary_button.dart';
 import '../../../shared/widgets/app_secondary_button.dart';
+import '../../../shared/widgets/fit_widgets.dart';
 
 /// Add a family member who helps with medicines.
 ///
@@ -99,7 +100,7 @@ class _CaregiverInviteScreenState extends ConsumerState<CaregiverInviteScreen> {
     final title = lang == 'bn' ? 'পরিবারের সদস্য যোগ করুন' : 'Add a family member';
 
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: AppBar(title: ShrinkToFit(child: Text(title))),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
@@ -120,7 +121,7 @@ class _CaregiverInviteScreenState extends ConsumerState<CaregiverInviteScreen> {
                   textCapitalization: TextCapitalization.words,
                   textInputAction: TextInputAction.next,
                   decoration: InputDecoration(
-                    labelText: lang == 'bn' ? 'নাম (ঐচ্ছিক)' : 'Name (optional)',
+                    label: ShrinkToFit(child: Text(lang == 'bn' ? 'নাম (ঐচ্ছিক)' : 'Name (optional)')),
                     prefixIcon: const Icon(Icons.person_outline_rounded),
                   ),
                 ),
@@ -131,7 +132,7 @@ class _CaregiverInviteScreenState extends ConsumerState<CaregiverInviteScreen> {
                   textInputAction: TextInputAction.next,
                   autofillHints: const [AutofillHints.telephoneNumber],
                   decoration: InputDecoration(
-                    labelText: lang == 'bn' ? 'মোবাইল নম্বর' : 'Mobile number',
+                    label: ShrinkToFit(child: Text(lang == 'bn' ? 'মোবাইল নম্বর' : 'Mobile number')),
                     hintText: '01XXXXXXXXX',
                     prefixIcon: const Icon(Icons.phone_rounded),
                   ),
@@ -142,7 +143,8 @@ class _CaregiverInviteScreenState extends ConsumerState<CaregiverInviteScreen> {
                   controller: _relationshipController,
                   textCapitalization: TextCapitalization.sentences,
                   decoration: InputDecoration(
-                    labelText: lang == 'bn' ? 'সম্পর্ক (ঐচ্ছিক), যেমন মেয়ে' : 'Relationship (optional), e.g. daughter',
+                    label: ShrinkToFit(child: Text(lang == 'bn' ? 'সম্পর্ক (ঐচ্ছিক)' : 'Relationship (optional)')),
+                    helperText: lang == 'bn' ? 'যেমন মেয়ে' : 'e.g. daughter',
                     prefixIcon: const Icon(Icons.family_restroom_rounded),
                   ),
                 ),

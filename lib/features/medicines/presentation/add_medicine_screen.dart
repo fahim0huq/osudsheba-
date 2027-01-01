@@ -14,6 +14,7 @@ import 'widgets/medicine_form_parts.dart';
 import 'widgets/medicine_photo_field.dart';
 import 'widgets/when_to_take_card.dart';
 import '../../../core/utils/dose_slots.dart';
+import '../../../shared/widgets/fit_widgets.dart';
 
 /// Add Medicine: three friendly blocks (what it is, its type, when to take it) answered
 /// mostly by tapping, plus one quiet row for dates and notes. Fits one screen on normal phones.
@@ -89,7 +90,7 @@ class _AddMedicineScreenState extends ConsumerState<AddMedicineScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFF2F6F5),
       appBar: AppBar(
-        title: Text(bn ? 'নতুন ওষুধ' : 'New medicine'),
+        title: ShrinkToFit(child: Text(bn ? 'নতুন ওষুধ' : 'New medicine')),
         toolbarHeight: 48,
         backgroundColor: Colors.transparent,
         foregroundColor: AppColors.textPrimary,
@@ -175,7 +176,10 @@ class _AddMedicineScreenState extends ConsumerState<AddMedicineScreen> {
     final strength = TextFormField(
       controller: _strengthController,
       // Label always on the border (like Dose), so "Strength" is never cut to "Stren..." in the narrow field.
-      decoration: deco(bn ? 'মাত্রা' : 'Strength', hint: '500mg').copyWith(floatingLabelBehavior: FloatingLabelBehavior.always),
+      decoration: deco(bn ? 'মাত্রা' : 'Strength', hint: '500mg').copyWith(
+        floatingLabelBehavior: FloatingLabelBehavior.always,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 9, vertical: 12),
+      ),
       validator: requiredField,
     );
     final fields = Column(

@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,6 +12,7 @@ import '../../../core/services/scan/prescription_text_parser.dart';
 import '../../../core/utils/dose_slots.dart';
 import '../../medicines/presentation/widgets/when_to_take_card.dart';
 import 'widgets/medicine_name_picker.dart';
+import '../../../shared/widgets/fit_widgets.dart';
 
 /// For handwritten prescriptions: the photo stays on screen (pinch to zoom) while the
 /// person types the first letters of each medicine and taps the dose. Each medicine
@@ -87,7 +89,7 @@ class _PhotoEntryScreenState extends ConsumerState<PhotoEntryScreen> {
   }
 
   Widget _chips<T>(List<T> values, T selected, String Function(T) label, ValueChanged<T> onTap) => SizedBox(
-    height: 40,
+    height: MediaQuery.textScalerOf(context).scale(34).clamp(40, 72).toDouble(),
     child: ListView(
       scrollDirection: Axis.horizontal,
       children: [
@@ -114,7 +116,7 @@ class _PhotoEntryScreenState extends ConsumerState<PhotoEntryScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(bn ? 'ছবি দেখে লিখুন' : 'Type from the photo'),
+        title: ShrinkToFit(child: Text(bn ? 'ছবি দেখে লিখুন' : 'Type from the photo')),
         backgroundColor: Colors.transparent,
         foregroundColor: AppColors.textPrimary,
         elevation: 0,
@@ -123,79 +125,89 @@ class _PhotoEntryScreenState extends ConsumerState<PhotoEntryScreen> {
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: ColoredBox(
-                    color: Colors.black12,
-                    child: InteractiveViewer(
-                      maxScale: 6,
-                      child: Image.file(File(widget.imagePath), fit: BoxFit.contain),
-                    ),
-                  ),
-                ),
-              ),
-              if (!typing)
-                Padding(
-                  padding: const EdgeInsets.only(top: 2),
-                  child: Text(
-                    bn ? 'দুই আঙুলে ছবি বড় করুন' : 'Pinch to zoom the photo',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
-                  ),
-                ),
-              const SizedBox(height: 8),
-              MedicineNamePicker(
-                catalog: catalog,
-                controller: _name,
-                pick: _pick,
-                bn: bn,
-                onPick: (p) => setState(() => _pick = p),
-              ),
-              if (!typing) ...[
-                SlotGrid(
-                  selected: _slots,
-                  slotTimes: ref.watch(appSettingsProvider.select((s) => s.slotTimes)),
-                  onChanged: (v) => setState(() => _slots = v),
-                  lang: bn ? 'bn' : 'en',
-                ),
-                const SizedBox(height: 4),
-                _chips<int?>(
-                  _dayOptions,
-                  _days,
-                  (d) => d == null ? (bn ? 'চলবে' : 'Keeps going') : (bn ? '$d দিন' : '$d days'),
-                  (d) => _days = d,
-                ),
-                const SizedBox(height: 6),
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: () => _add(bn),
-                        icon: const Icon(Icons.add_rounded),
-                        label: Text(bn ? 'যোগ করুন' : 'Add'),
+          // The photo always keeps some room; the fields under it scroll when they do not fit.
+          child: LayoutBuilder(
+            builder: (context, box) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: ColoredBox(
+                      color: Colors.black12,
+                      child: InteractiveViewer(
+                        maxScale: 6,
+                        child: Image.file(File(widget.imagePath), fit: BoxFit.contain),
                       ),
                     ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: FilledButton.icon(
-                        onPressed: _added.isEmpty
-                            ? null
-                            : () => context.push(
-                                '/ai-prescription-review',
-                                extra: {'drafts': List<ScanDraft>.of(_added), 'source': 'typed'},
+                  ),
+                ),
+                if (!typing)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(
+                      bn ? 'দুই আঙুলে ছবি বড় করুন' : 'Pinch to zoom the photo',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                    ),
+                  ),
+                const SizedBox(height: 8),
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxHeight: math.max(box.maxHeight - 190, box.maxHeight * 0.6)),
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.only(top: 8), // the field's label sits on its top edge
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        MedicineNamePicker(
+                          catalog: catalog,
+                          controller: _name,
+                          pick: _pick,
+                          bn: bn,
+                          onPick: (p) => setState(() => _pick = p),
+                        ),
+                        if (!typing) ...[
+                          SlotGrid(
+                            selected: _slots,
+                            slotTimes: ref.watch(appSettingsProvider.select((s) => s.slotTimes)),
+                            onChanged: (v) => setState(() => _slots = v),
+                            lang: bn ? 'bn' : 'en',
+                          ),
+                          const SizedBox(height: 4),
+                          _chips<int?>(
+                            _dayOptions,
+                            _days,
+                            (d) => d == null ? (bn ? 'চলবে' : 'Keeps going') : (bn ? '$d দিন' : '$d days'),
+                            (d) => _days = d,
+                          ),
+                          const SizedBox(height: 6),
+                          SideBySide(
+                            minWidth: 115,
+                            children: [
+                              OutlinedButton.icon(
+                                onPressed: () => _add(bn),
+                                icon: const Icon(Icons.add_rounded),
+                                label: Text(bn ? 'যোগ করুন' : 'Add'),
                               ),
-                        icon: const Icon(Icons.fact_check_rounded),
-                        label: Text(bn ? 'দেখুন (${_added.length})' : 'Review (${_added.length})'),
-                      ),
+                              FilledButton.icon(
+                                onPressed: _added.isEmpty
+                                    ? null
+                                    : () => context.push(
+                                        '/ai-prescription-review',
+                                        extra: {'drafts': List<ScanDraft>.of(_added), 'source': 'typed'},
+                                      ),
+                                icon: const Icon(Icons.fact_check_rounded),
+                                label: Text(bn ? 'দেখুন (${_added.length})' : 'Review (${_added.length})'),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ],
-            ],
+            ),
           ),
         ),
       ),

@@ -10,6 +10,7 @@ import '../../../../core/utils/schedule_utils.dart';
 import '../../../../core/utils/time_label.dart';
 import '../../../../shared/widgets/confirm_dialog.dart';
 import '../../../home/presentation/dose_recorder.dart';
+import '../../../../shared/widgets/fit_widgets.dart';
 
 /// The sheet for one medicine: today's dose (Skip / Taken), then See details, Edit,
 /// Pause (or Resume) and Delete. [time] picks which of today's doses to show; without it,
@@ -142,46 +143,58 @@ class _TodayDoseBox extends StatelessWidget {
       _ => null,
     };
     const shape = RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14)));
-    const text = TextStyle(fontSize: 17, fontWeight: FontWeight.bold);
+    final text = Theme.of(context).textTheme.labelLarge!.copyWith(fontSize: 17, fontWeight: FontWeight.bold);
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(16)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(bn ? 'আজ $t-এর ডোজ' : "Today's $t dose",
-            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
-        const SizedBox(height: 8),
-        if (done != null)
-          Text(done, style: text.copyWith(color: AppColors.primaryDark))
-        else if (early)
-          Text(notYetText(dose.time, lang),
-              style: const TextStyle(fontSize: 16, color: AppColors.textSecondary, fontWeight: FontWeight.w600))
-        else
-          Row(children: [
-            Expanded(
-              child: OutlinedButton.icon(
-                onPressed: onSkip,
-                icon: const Icon(Icons.skip_next_rounded),
-                label: Text(bn ? 'বাদ দিন' : 'Skip'),
-                style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(0, 52), shape: shape, textStyle: text, foregroundColor: AppColors.primary),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: ElevatedButton.icon(
-                onPressed: onTaken,
-                icon: const Icon(Icons.check_rounded),
-                label: Text(bn ? 'খেয়েছি' : 'Taken'),
-                style: ElevatedButton.styleFrom(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            bn ? 'আজ $t-এর ডোজ' : "Today's $t dose",
+            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+          ),
+          const SizedBox(height: 8),
+          if (done != null)
+            Text(done, style: text.copyWith(color: AppColors.primaryDark))
+          else if (early)
+            Text(
+              notYetText(dose.time, lang),
+              style: const TextStyle(fontSize: 16, color: AppColors.textSecondary, fontWeight: FontWeight.w600),
+            )
+          else
+            SideBySide(
+              minWidth: 105,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: onSkip,
+                  icon: const Icon(Icons.skip_next_rounded),
+                  label: Text(bn ? 'বাদ দিন' : 'Skip'),
+                  style: OutlinedButton.styleFrom(
                     minimumSize: const Size(0, 52),
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                    shape: shape,
+                    textStyle: text,
+                    foregroundColor: AppColors.primary,
+                  ),
+                ),
+                ElevatedButton.icon(
+                  onPressed: onTaken,
+                  icon: const Icon(Icons.check_rounded),
+                  label: Text(bn ? 'খেয়েছি' : 'Taken'),
+                  style: ElevatedButton.styleFrom(
+                    minimumSize: const Size(0, 52),
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                     shape: shape,
                     textStyle: text,
                     backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white),
-              ),
+                    foregroundColor: Colors.white,
+                  ),
+                ),
+              ],
             ),
-          ]),
-      ]),
+        ],
+      ),
     );
   }
 }

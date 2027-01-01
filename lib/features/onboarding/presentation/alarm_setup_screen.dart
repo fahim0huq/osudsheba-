@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/services/mock_data_service.dart';
 import 'widgets/alarm_permission_checklist.dart';
+import '../../../shared/widgets/fit_widgets.dart';
 
 /// Opened from the Home warning when an alarm setting is off: a checklist of the phone
 /// settings the alarms need, each with a button that opens it.
@@ -15,7 +16,7 @@ class AlarmSetupScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: Text(bn ? 'অ্যালার্ম ঠিক করুন' : 'Fix the alarms'),
+        title: ShrinkToFit(child: Text(bn ? 'অ্যালার্ম ঠিক করুন' : 'Fix the alarms')),
         backgroundColor: Colors.transparent,
         foregroundColor: AppColors.textPrimary,
         elevation: 0,

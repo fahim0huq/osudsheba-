@@ -5,6 +5,7 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/services/mock_data_service.dart';
 import '../../../shared/widgets/app_info_card.dart';
 import '../../../shared/widgets/fade_slide_in.dart';
+import '../../../shared/widgets/fit_widgets.dart';
 
 class PrivacyScreen extends ConsumerWidget {
   const PrivacyScreen({super.key});
@@ -18,7 +19,7 @@ class PrivacyScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(title),
+        title: ShrinkToFit(child: Text(title)),
         backgroundColor: Colors.transparent,
         foregroundColor: AppColors.textPrimary,
         elevation: 0,

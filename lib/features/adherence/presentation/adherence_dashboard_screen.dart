@@ -10,6 +10,7 @@ import '../../../shared/widgets/app_secondary_button.dart';
 
 import '../../../shared/widgets/fade_slide_in.dart';
 import '../../../shared/widgets/empty_state.dart';
+import '../../../shared/widgets/fit_widgets.dart';
 
 class AdherenceDashboardScreen extends ConsumerWidget {
   const AdherenceDashboardScreen({super.key});
@@ -29,7 +30,7 @@ class AdherenceDashboardScreen extends ConsumerWidget {
     if (totalLogs == 0) {
       return Scaffold(
         appBar: AppBar(
-          title: Text(title),
+          title: ShrinkToFit(child: Text(title)),
           backgroundColor: Colors.transparent,
           foregroundColor: AppColors.textPrimary,
           elevation: 0,
@@ -55,7 +56,7 @@ class AdherenceDashboardScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(title),
+        title: ShrinkToFit(child: Text(title)),
         backgroundColor: Colors.transparent,
         foregroundColor: AppColors.textPrimary,
         elevation: 0,
@@ -116,14 +117,15 @@ class AdherenceDashboardScreen extends ConsumerWidget {
                             color: Colors.white24,
                             shape: BoxShape.circle,
                           ),
-                          child: Text(
+                          padding: const EdgeInsets.all(8),
+                          child: ShrinkToFit(child: Text(
                             '${num(adherencePercent)}%',
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 22.0,
                               fontWeight: FontWeight.bold,
                             ),
-                          ),
+                          )),
                         ),
                       ],
                     ),
@@ -151,7 +153,7 @@ class AdherenceDashboardScreen extends ConsumerWidget {
                     });
 
                     String formatDayName(DateTime date) {
-                      const bnDays = ['সোম', 'মঙ্গল', 'বুধ', 'বৃহস্পতি', 'শুক্র', 'শনি', 'রবি'];
+                      const bnDays = ['সোম', 'মঙ্গল', 'বুধ', 'বৃহ', 'শুক্র', 'শনি', 'রবি'];
                       const enDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
                       final idx = date.weekday - 1;
                       return lang == 'bn' ? bnDays[idx] : enDays[idx];
@@ -186,15 +188,23 @@ class AdherenceDashboardScreen extends ConsumerWidget {
                             bottomTitles: AxisTitles(
                               sideTitles: SideTitles(
                                 showTitles: true,
+                                // Room for the day names at every text size.
+                                reservedSize: 10 + MediaQuery.textScalerOf(context).scale(20),
                                 getTitlesWidget: (double value, TitleMeta meta) {
                                   final int idx = value.toInt();
                                   if (idx >= 0 && idx < 7) {
                                     final date = last7Days[idx];
                                     return Padding(
                                       padding: const EdgeInsets.only(top: 8.0),
-                                      child: Text(
-                                        formatDayName(date),
-                                        style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold, color: AppColors.textSecondary),
+                                      child: SizedBox(
+                                        width: (MediaQuery.sizeOf(context).width - 48) / 7 - 3,
+                                        child: ShrinkToFit(
+                                          alignment: Alignment.topCenter,
+                                          child: Text(
+                                            formatDayName(date),
+                                            style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold, color: AppColors.textSecondary),
+                                          ),
+                                        ),
                                       ),
                                     );
                                   }
@@ -228,20 +238,22 @@ class AdherenceDashboardScreen extends ConsumerWidget {
               const SizedBox(height: 12.0),
               FadeSlideIn(
                 delay: const Duration(milliseconds: 250),
-                child: GridView.count(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  crossAxisCount: 2,
-                  crossAxisSpacing: 10,
-                  mainAxisSpacing: 10,
-                  childAspectRatio: 2.1,
+                child: Column(
                   children: [
-                    _buildStatTile(lang == 'bn' ? 'খাওয়া হয়েছে' : 'Taken', num(takenCount), AppColors.success),
-                    _buildStatTile(lang == 'bn' ? 'মিস হয়েছে' : 'Missed', num(missedCount), AppColors.error),
-                    _buildStatTile(lang == 'bn' ? 'বাদ দেওয়া' : 'Skipped', num(skippedCount), AppColors.textSecondary),
-                    _buildStatTile(lang == 'bn' ? 'পিছিয়ে দেওয়া' : 'Snoozed', num(snoozedCount), AppColors.warning),
-                    _buildStatTile(lang == 'bn' ? 'দেরিতে খাওয়া' : 'Late', num(lateCount), Colors.purple),
-                    _buildStatTile(lang == 'bn' ? 'মোট ডোজ' : 'Total Doses', num(totalLogs), AppColors.primary),
+                    SideBySide(minWidth: 118, sameHeight: true, children: [
+                      _buildStatTile(lang == 'bn' ? 'খাওয়া হয়েছে' : 'Taken', num(takenCount), AppColors.success),
+                      _buildStatTile(lang == 'bn' ? 'মিস হয়েছে' : 'Missed', num(missedCount), AppColors.error),
+                    ]),
+                    const SizedBox(height: 10),
+                    SideBySide(minWidth: 118, sameHeight: true, children: [
+                      _buildStatTile(lang == 'bn' ? 'বাদ দেওয়া' : 'Skipped', num(skippedCount), AppColors.textSecondary),
+                      _buildStatTile(lang == 'bn' ? 'পিছিয়ে দেওয়া' : 'Snoozed', num(snoozedCount), AppColors.warning),
+                    ]),
+                    const SizedBox(height: 10),
+                    SideBySide(minWidth: 118, sameHeight: true, children: [
+                      _buildStatTile(lang == 'bn' ? 'দেরিতে খাওয়া' : 'Late', num(lateCount), Colors.purple),
+                      _buildStatTile(lang == 'bn' ? 'মোট ডোজ' : 'Total Doses', num(totalLogs), AppColors.primary),
+                    ]),
                   ],
                 ),
               ),
@@ -301,10 +313,13 @@ class AdherenceDashboardScreen extends ConsumerWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            label,
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: AppColors.textPrimary),
+          Expanded(
+            child: Text(
+              label,
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: AppColors.textPrimary),
+            ),
           ),
+          const SizedBox(width: 6),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 4.0),
             decoration: BoxDecoration(

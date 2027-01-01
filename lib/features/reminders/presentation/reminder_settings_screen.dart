@@ -165,7 +165,9 @@ class _ReminderSettingsScreenState extends ConsumerState<ReminderSettingsScreen>
                     label: Text(lang == 'bn' ? 'সেটিংস দেখুন' : 'Check the settings'),
                     style: ElevatedButton.styleFrom(
                       minimumSize: const Size(double.infinity, 56),
-                      textStyle: const TextStyle(fontSize: 16.0, fontWeight: FontWeight.bold),
+                      textStyle: Theme.of(
+                        context,
+                      ).textTheme.labelLarge!.copyWith(fontSize: 16.0, fontWeight: FontWeight.bold),
                     ),
                   ),
                   if (NotificationService.instance.exactAlarmsUnavailable) ...[

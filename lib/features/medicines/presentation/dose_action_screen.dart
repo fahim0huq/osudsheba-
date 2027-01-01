@@ -14,16 +14,13 @@ import '../../../shared/widgets/confirm_dialog.dart';
 import '../../../shared/widgets/app_primary_button.dart';
 import '../../../shared/widgets/fade_slide_in.dart';
 import '../../../core/utils/dose_text.dart';
+import '../../../shared/widgets/fit_widgets.dart';
 
 class DoseActionScreen extends ConsumerWidget {
   final Medicine? medicine;
   final String scheduledTime;
 
-  const DoseActionScreen({
-    super.key,
-    this.medicine,
-    required this.scheduledTime,
-  });
+  const DoseActionScreen({super.key, this.medicine, required this.scheduledTime});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -59,9 +56,7 @@ class DoseActionScreen extends ConsumerWidget {
           child: Padding(
             padding: const EdgeInsets.all(24.0),
             child: Text(
-              lang == 'bn'
-                  ? 'এই সময়ের কোনো ওষুধ পাওয়া যায়নি।'
-                  : 'No medicine is scheduled for this time.',
+              lang == 'bn' ? 'এই সময়ের কোনো ওষুধ পাওয়া যায়নি।' : 'No medicine is scheduled for this time.',
               textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 18.0),
             ),
@@ -79,7 +74,9 @@ class DoseActionScreen extends ConsumerWidget {
     void onTakenAll() {
       NotificationService.instance.dismissTimeSlot(slot);
       for (final med in targetMedicines) {
-        ref.read(doseLogsProvider.notifier).addLog(
+        ref
+            .read(doseLogsProvider.notifier)
+            .addLog(
               DoseLog(
                 id: const Uuid().v4(),
                 medicineId: med.id,
@@ -105,7 +102,9 @@ class DoseActionScreen extends ConsumerWidget {
       await NotificationService.instance.scheduleSnoozeForTimeGroup(slot, targetMedicines, 10);
       if (!context.mounted) return;
       for (final med in targetMedicines) {
-        ref.read(doseLogsProvider.notifier).addLog(
+        ref
+            .read(doseLogsProvider.notifier)
+            .addLog(
               DoseLog(
                 id: const Uuid().v4(),
                 medicineId: med.id,
@@ -140,7 +139,9 @@ class DoseActionScreen extends ConsumerWidget {
       await NotificationService.instance.dismissTimeSlot(slot);
       if (!context.mounted) return;
       for (final med in targetMedicines) {
-        ref.read(doseLogsProvider.notifier).addLog(
+        ref
+            .read(doseLogsProvider.notifier)
+            .addLog(
               DoseLog(
                 id: const Uuid().v4(),
                 medicineId: med.id,
@@ -160,256 +161,256 @@ class DoseActionScreen extends ConsumerWidget {
       context.go('/home');
     }
 
+    final takeButton = ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 64),
+      child: AppPrimaryButton(
+        text: lang == 'bn' ? 'খেয়েছি' : 'I took it',
+        icon: Icons.check_circle_rounded,
+        backgroundColor: AppColors.success,
+        onPressed: early ? null : onTakenAll,
+      ),
+    );
+    final others = Column(
+      children: [
+        AppPrimaryButton(
+          text: lang == 'bn' ? '১০ মিনিট পর মনে করাও' : 'Remind me in 10 min',
+          icon: Icons.snooze_rounded,
+          backgroundColor: AppColors.warning,
+          onPressed: early ? null : onSnoozeAll,
+        ),
+        const SizedBox(height: 10),
+        SideBySide(
+          minWidth: 118,
+          children: [
+            OutlinedButton.icon(
+              icon: const Icon(Icons.block_rounded, color: AppColors.error, size: 22),
+              label: Text(
+                lang == 'bn' ? 'বাদ দিন' : 'Skip',
+                style: const TextStyle(color: AppColors.error, fontSize: 16.0, fontWeight: FontWeight.bold),
+              ),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(0, 56),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                side: BorderSide(color: AppColors.error.withValues(alpha: 0.6)),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+              ),
+              onPressed: early ? null : onSkipAll,
+            ),
+            ElevatedButton.icon(
+              icon: const Icon(Icons.call_rounded, color: Colors.white, size: 22),
+              label: Text(
+                lang == 'bn' ? 'পরিবারকে কল' : 'Call family',
+                style: const TextStyle(color: Colors.white, fontSize: 16.0, fontWeight: FontWeight.bold),
+              ),
+              style: ElevatedButton.styleFrom(
+                minimumSize: const Size(0, 56),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                backgroundColor: AppColors.info,
+                elevation: 0,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+              ),
+              // Opens the dialer with the saved family/emergency number.
+              onPressed: () => PhoneActions.call(context, patientProfile.emergencyContact, lang: lang),
+            ),
+          ],
+        ),
+      ],
+    );
+
     return Scaffold(
       appBar: AppBar(
-        title: Text(title),
+        title: ShrinkToFit(child: Text(title)),
         backgroundColor: Colors.transparent,
         foregroundColor: AppColors.textPrimary,
         elevation: 0,
         scrolledUnderElevation: 0,
       ),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 8.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Compact Header Banner
-              FadeSlideIn(
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
-                  decoration: BoxDecoration(
-                    color: AppColors.primaryLight,
-                    borderRadius: BorderRadius.circular(16.0),
-                    border: Border.all(color: AppColors.primary.withValues(alpha: 0.15)),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(8.0),
-                        decoration: BoxDecoration(
-                          color: AppColors.primary.withValues(alpha: 0.15),
-                          shape: BoxShape.circle,
+        child: LayoutBuilder(
+          builder: (context, box) {
+            // All the buttons stay at the bottom while the medicines keep enough room. On a small
+            // phone with large text only "I took it" stays there; the others follow the list.
+            final allPinned = box.maxHeight - MediaQuery.textScalerOf(context).scale(235) >= 190;
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 8.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: ListView(
+                      children: [
+                        // Compact Header Banner
+                        FadeSlideIn(
+                          child: Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+                            decoration: BoxDecoration(
+                              color: AppColors.primaryLight,
+                              borderRadius: BorderRadius.circular(16.0),
+                              border: Border.all(color: AppColors.primary.withValues(alpha: 0.15)),
+                            ),
+                            child: Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(8.0),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.primary.withValues(alpha: 0.15),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: const Icon(Icons.alarm_on_rounded, color: AppColors.primary, size: 22.0),
+                                ),
+                                const SizedBox(width: 12.0),
+                                Expanded(
+                                  child: Wrap(
+                                    alignment: WrapAlignment.spaceBetween,
+                                    crossAxisAlignment: WrapCrossAlignment.center,
+                                    spacing: 8,
+                                    runSpacing: 4,
+                                    children: [
+                                      Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            lang == 'bn' ? 'ওষুধ খাওয়ার সময়' : 'Dose Time',
+                                            style: const TextStyle(
+                                              fontSize: 13.0,
+                                              fontWeight: FontWeight.w600,
+                                              color: AppColors.textSecondary,
+                                            ),
+                                          ),
+                                          Text(
+                                            displayTime(scheduledTime, lang),
+                                            style: const TextStyle(
+                                              fontSize: 18.0,
+                                              fontWeight: FontWeight.bold,
+                                              color: AppColors.primaryDark,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 4.0),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.primary,
+                                          borderRadius: BorderRadius.circular(12.0),
+                                        ),
+                                        child: Text(
+                                          '${localDigits(targetMedicines.length, lang)} ${targetMedicines.length == 1 ? (lang == 'bn' ? 'টি ওষুধ' : 'med') : (lang == 'bn' ? 'টি ওষুধ' : 'meds')}',
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 13.5,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
-                        child: const Icon(Icons.alarm_on_rounded, color: AppColors.primary, size: 22.0),
-                      ),
-                      const SizedBox(width: 12.0),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              lang == 'bn' ? 'ওষুধ খাওয়ার সময়' : 'Dose Time',
+                        const SizedBox(height: 12.0),
+
+                        if (early)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 10),
+                            child: Text(
+                              notYetText(slot, lang),
+                              textAlign: TextAlign.center,
                               style: const TextStyle(
-                                fontSize: 13.0,
+                                fontSize: 17,
                                 fontWeight: FontWeight.w600,
                                 color: AppColors.textSecondary,
                               ),
                             ),
-                            Text(
-                              displayTime(scheduledTime, lang),
-                              style: const TextStyle(
-                                fontSize: 18.0,
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.primaryDark,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 4.0),
-                        decoration: BoxDecoration(
-                          color: AppColors.primary,
-                          borderRadius: BorderRadius.circular(12.0),
-                        ),
-                        child: Text(
-                          '${localDigits(targetMedicines.length, lang)} ${targetMedicines.length == 1 ? (lang == 'bn' ? 'টি ওষুধ' : 'med') : (lang == 'bn' ? 'টি ওষুধ' : 'meds')}',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.bold,
                           ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12.0),
-
-              // Medicines List
-              Expanded(
-                child: ListView.builder(
-                  itemCount: targetMedicines.length,
-                  itemBuilder: (context, index) {
-                    final med = targetMedicines[index];
-                    return FadeSlideIn(
-                      delay: Duration(milliseconds: 100 + (index * 50)),
-                      child: Container(
-                        margin: const EdgeInsets.only(bottom: 10.0),
-                        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(16.0),
-                          border: Border.all(color: AppColors.border),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.02),
-                              blurRadius: 8,
-                              offset: const Offset(0, 2),
-                            )
-                          ],
-                        ),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(8.0),
+                        // Medicines List
+                        for (final (index, med) in targetMedicines.indexed)
+                          FadeSlideIn(
+                            delay: Duration(milliseconds: 100 + (index * 50)),
+                            child: Container(
+                              margin: const EdgeInsets.only(bottom: 10.0),
+                              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
                               decoration: BoxDecoration(
-                                color: AppColors.primaryLight,
-                                shape: BoxShape.circle,
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(16.0),
+                                border: Border.all(color: AppColors.border),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.02),
+                                    blurRadius: 8,
+                                    offset: const Offset(0, 2),
+                                  ),
+                                ],
                               ),
-                              child: Icon(med.form.icon, color: AppColors.primary, size: 20.0),
-                            ),
-                            const SizedBox(width: 12.0),
-                            Expanded(
-                              child: Column(
+                              child: Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(
-                                    '${med.name} ${med.strength}'.trim(),
-                                    style: const TextStyle(
-                                      fontSize: 16.0,
-                                      fontWeight: FontWeight.bold,
-                                      color: AppColors.textPrimary,
+                                  Container(
+                                    padding: const EdgeInsets.all(8.0),
+                                    decoration: BoxDecoration(color: AppColors.primaryLight, shape: BoxShape.circle),
+                                    child: Icon(med.form.icon, color: AppColors.primary, size: 20.0),
+                                  ),
+                                  const SizedBox(width: 12.0),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          '${med.name} ${med.strength}'.trim(),
+                                          style: const TextStyle(
+                                            fontSize: 16.0,
+                                            fontWeight: FontWeight.bold,
+                                            color: AppColors.textPrimary,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 2.0),
+                                        Text(
+                                          '${lang == 'bn' ? 'ডোজ' : 'Dose'}: ${[doseLabel(med, lang), mealLabel(med.mealRelation, lang)].where((s) => s.isNotEmpty).join(' • ')}',
+                                          style: const TextStyle(
+                                            fontSize: 13.0,
+                                            color: AppColors.textSecondary,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        ),
+                                        if (med.instruction.isNotEmpty) ...[
+                                          const SizedBox(height: 4.0),
+                                          Text(
+                                            med.instruction,
+                                            style: const TextStyle(
+                                              fontSize: 13.5,
+                                              fontStyle: FontStyle.italic,
+                                              color: AppColors.textSecondary,
+                                            ),
+                                          ),
+                                        ],
+                                      ],
                                     ),
                                   ),
-                                  const SizedBox(height: 2.0),
-                                  Text(
-                                    '${lang == 'bn' ? 'ডোজ' : 'Dose'}: ${[doseLabel(med, lang), mealLabel(med.mealRelation, lang)].where((s) => s.isNotEmpty).join(' • ')}',
-                                    style: const TextStyle(
-                                      fontSize: 13.0,
-                                      color: AppColors.textSecondary,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                  if (med.instruction.isNotEmpty) ...[
-                                    const SizedBox(height: 4.0),
-                                    Text(
-                                      med.instruction,
-                                      style: const TextStyle(
-                                        fontSize: 13.5,
-                                        fontStyle: FontStyle.italic,
-                                        color: AppColors.textSecondary,
-                                      ),
-                                    ),
-                                  ],
                                 ],
                               ),
                             ),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ),
-
-              // Action Buttons
-              FadeSlideIn(
-                delay: const Duration(milliseconds: 250),
-                child: Column(
-                  children: [
-                    if (early)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
-                        child: Text(notYetText(slot, lang),
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                                fontSize: 17, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
-                      ),
-                    // TAKEN
-                    SizedBox(
-                      height: 64.0,
-                      child: AppPrimaryButton(
-                        text: lang == 'bn' ? 'খেয়েছি' : 'I took it',
-                        icon: Icons.check_circle_rounded,
-                        backgroundColor: AppColors.success,
-                        onPressed: early ? null : onTakenAll,
-                      ),
-                    ),
-                    const SizedBox(height: 10.0),
-
-                    // SNOOZE
-                    SizedBox(
-                      height: 56.0,
-                      child: AppPrimaryButton(
-                        text: lang == 'bn' ? '১০ মিনিট পর মনে করাও' : 'Remind me in 10 min',
-                        icon: Icons.snooze_rounded,
-                        backgroundColor: AppColors.warning,
-                        onPressed: early ? null : onSnoozeAll,
-                      ),
-                    ),
-                    const SizedBox(height: 10.0),
-
-                    // SKIP & CALL Row
-                    Row(
-                      children: [
-                        Expanded(
-                          child: SizedBox(
-                            height: 56.0,
-                            child: OutlinedButton.icon(
-                              icon: const Icon(Icons.block_rounded, color: AppColors.error, size: 22),
-                              label: Text(
-                                lang == 'bn' ? 'বাদ দিন' : 'Skip',
-                                style: const TextStyle(
-                                  color: AppColors.error,
-                                  fontSize: 16.0,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              style: OutlinedButton.styleFrom(
-                                side: BorderSide(color: AppColors.error.withValues(alpha: 0.6)),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
-                              ),
-                              onPressed: early ? null : onSkipAll,
-                            ),
                           ),
-                        ),
-                        const SizedBox(width: 10.0),
-                        Expanded(
-                          child: SizedBox(
-                            height: 56.0,
-                            child: ElevatedButton.icon(
-                              icon: const Icon(Icons.call_rounded, color: Colors.white, size: 22),
-                              label: Text(
-                                lang == 'bn' ? 'পরিবারকে কল' : 'Call family',
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 16.0,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.info,
-                                elevation: 0,
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
-                              ),
-                              // Opens the dialer with the saved family/emergency number.
-                              onPressed: () => PhoneActions.call(context, patientProfile.emergencyContact, lang: lang),
-                            ),
-                          ),
-                        ),
+
+                        if (!allPinned) others,
                       ],
                     ),
-                    const SizedBox(height: 8.0),
-                  ],
-                ),
+                  ),
+                  const SizedBox(height: 8),
+                  FadeSlideIn(
+                    delay: const Duration(milliseconds: 250),
+                    child: Column(
+                      children: [
+                        takeButton,
+                        if (allPinned) ...[const SizedBox(height: 10), others],
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            );
+          },
         ),
       ),
     );

@@ -8,6 +8,7 @@ import '../../../core/services/mock_data_service.dart';
 import '../../../core/services/auth_service.dart';
 import '../../../shared/widgets/app_primary_button.dart';
 import '../../../shared/widgets/fade_slide_in.dart';
+import '../../../shared/widgets/fit_widgets.dart';
 
 class RoleSelectionScreen extends ConsumerWidget {
   const RoleSelectionScreen({super.key});
@@ -24,7 +25,7 @@ class RoleSelectionScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(AppStrings.get('select_role', lang)),
+        title: ShrinkToFit(child: Text(AppStrings.get('select_role', lang))),
         backgroundColor: Colors.transparent,
         foregroundColor: AppColors.textPrimary,
         elevation: 0,

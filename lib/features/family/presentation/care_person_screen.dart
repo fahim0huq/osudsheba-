@@ -14,6 +14,7 @@ import '../../../shared/widgets/confirm_dialog.dart';
 import 'care_widgets.dart';
 import 'invite_family_screen.dart';
 import 'reminder_sheet.dart';
+import '../../../shared/widgets/fit_widgets.dart';
 
 /// A caregiver's live view of someone they look after: what to take now, today's doses,
 /// the last 7 days, their medicines, and "Send reminder".
@@ -130,7 +131,7 @@ class _CarePersonScreenState extends ConsumerState<CarePersonScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(person.name),
+        title: ShrinkToFit(child: Text(person.name)),
         backgroundColor: Colors.transparent,
         foregroundColor: AppColors.textPrimary,
         elevation: 0,

@@ -6,6 +6,7 @@ import '../../../../core/utils/dose_slots.dart';
 import '../../../../core/utils/time_label.dart';
 import '../../../../core/utils/time_utils.dart';
 import '../../../../shared/widgets/tap_area.dart';
+import '../../../../shared/widgets/fit_widgets.dart';
 
 /// Reminder settings: the clock times of the six meal-time slots. Every medicine in a slot
 /// rings at that time (one reminder for all of them); changing a time moves them all.
@@ -42,7 +43,7 @@ class MealTimesCard extends ConsumerWidget {
               onTap: () => pick(slot),
               child: Container(
                 constraints: const BoxConstraints(minHeight: 52),
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 4),
                 decoration: BoxDecoration(
                   color: AppColors.primaryLight,
                   borderRadius: BorderRadius.circular(12),
@@ -97,8 +98,10 @@ class MealTimesCard extends ConsumerWidget {
             Row(
               children: [
                 SizedBox(
-                  width: 64,
-                  child: Text(part.label(bn), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                  width: MediaQuery.textScalerOf(context).scale(60).clamp(60, 84).toDouble(),
+                  child: ShrinkToFit(
+                    child: Text(part.label(bn), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                  ),
                 ),
                 timeBox(DoseSlot.values[part.index * 2]),
                 const SizedBox(width: 8),

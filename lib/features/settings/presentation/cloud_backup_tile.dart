@@ -28,6 +28,7 @@ class _CloudBackupTileState extends ConsumerState<CloudBackupTile> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
+        scrollable: true,
         title: Text(_t('অ্যাকাউন্টে ব্যাকআপ রাখবেন?', 'Back up to your account?')),
         content: Text(_t(
           'আপনার ওষুধের তালিকা ও কোন ওষুধ কখন খেয়েছেন তার ইতিহাস আপনার অ্যাকাউন্টে (Google Firebase-এ) সংরক্ষিত হবে, যাতে নতুন ফোনে বা অ্যাপ আবার ইনস্টল করলে সব ফিরে পান। শুধু আপনি এগুলো দেখতে পারবেন। যেকোনো সময় বন্ধ করে ব্যাকআপ মুছে দিতে পারবেন।',
@@ -48,6 +49,7 @@ class _CloudBackupTileState extends ConsumerState<CloudBackupTile> {
     final choice = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
+        scrollable: true,
         title: Text(_t('ব্যাকআপ বন্ধ করবেন?', 'Turn off backup?')),
         content: Text(_t(
           'এই ফোনের তথ্য যেমন আছে তেমনই থাকবে। অ্যাকাউন্টে থাকা ব্যাকআপ রাখবেন নাকি মুছে দেবেন?',

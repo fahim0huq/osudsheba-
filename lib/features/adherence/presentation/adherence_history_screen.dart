@@ -4,6 +4,8 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/services/mock_data_service.dart';
 import '../../../shared/widgets/fade_slide_in.dart';
 import '../../../shared/widgets/tap_area.dart';
+import '../../../shared/widgets/fit_widgets.dart';
+import '../../medicines/presentation/widgets/medicine_form_parts.dart';
 
 class AdherenceHistoryScreen extends ConsumerStatefulWidget {
   const AdherenceHistoryScreen({super.key});
@@ -31,7 +33,7 @@ class _AdherenceHistoryScreenState extends ConsumerState<AdherenceHistoryScreen>
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(title),
+        title: ShrinkToFit(child: Text(title)),
         backgroundColor: Colors.transparent,
         foregroundColor: AppColors.textPrimary,
         elevation: 0,
@@ -113,6 +115,20 @@ class _AdherenceHistoryScreenState extends ConsumerState<AdherenceHistoryScreen>
                                 statusIcon = Icons.circle;
                             }
 
+                            // On a narrow phone or at large text the badge goes under the name.
+                            final stacked = useStackedFormLayout(context);
+                            final badge = Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 4.0),
+                              decoration: BoxDecoration(
+                                color: statusColor.withValues(alpha: 0.08),
+                                borderRadius: BorderRadius.circular(10.0),
+                              ),
+                              child: Text(
+                                log.status,
+                                style: TextStyle(color: statusColor, fontWeight: FontWeight.bold, fontSize: 13.5),
+                              ),
+                            );
+
                             return Container(
                               margin: const EdgeInsets.only(bottom: 12.0),
                               padding: const EdgeInsets.all(14.0),
@@ -152,20 +168,11 @@ class _AdherenceHistoryScreenState extends ConsumerState<AdherenceHistoryScreen>
                                             style: const TextStyle(color: AppColors.success, fontWeight: FontWeight.bold, fontSize: 13.5),
                                           ),
                                         ],
+                                        if (stacked) ...[const SizedBox(height: 6), badge],
                                       ],
                                     ),
                                   ),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 4.0),
-                                    decoration: BoxDecoration(
-                                      color: statusColor.withValues(alpha: 0.08),
-                                      borderRadius: BorderRadius.circular(10.0),
-                                    ),
-                                    child: Text(
-                                      log.status,
-                                      style: TextStyle(color: statusColor, fontWeight: FontWeight.bold, fontSize: 13.5),
-                                    ),
-                                  ),
+                                  if (!stacked) badge,
                                 ],
                               ),
                             );

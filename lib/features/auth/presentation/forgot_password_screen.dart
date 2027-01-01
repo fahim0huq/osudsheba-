@@ -7,6 +7,7 @@ import '../../../core/services/auth_service.dart';
 import '../../../core/services/mock_data_service.dart';
 import '../../../shared/widgets/app_primary_button.dart';
 import '../../../shared/widgets/fade_slide_in.dart';
+import '../../../shared/widgets/fit_widgets.dart';
 
 class ForgotPasswordScreen extends ConsumerStatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -71,7 +72,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(AppStrings.get('password_reset_title', lang)),
+        title: ShrinkToFit(child: Text(AppStrings.get('password_reset_title', lang))),
         backgroundColor: Colors.transparent,
         foregroundColor: AppColors.textPrimary,
         elevation: 0,
@@ -168,6 +169,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
               style: const TextStyle(fontSize: 14.0, color: AppColors.textPrimary),
               decoration: InputDecoration(
                 hintText: AppStrings.get('email_hint', lang),
+                hintMaxLines: 2,
                 prefixIcon: const Icon(Icons.email_outlined, color: AppColors.textSecondary, size: 20),
                 contentPadding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10.0),
               ),
@@ -182,7 +184,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
               },
             ),
           ),
-          const Expanded(child: SizedBox(height: 16.0)),
+          const SizedBox(height: 24.0),
 
           FadeSlideIn(
             delay: const Duration(milliseconds: 400),
@@ -253,11 +255,8 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
               ),
             ),
           ),
-          const Expanded(child: SizedBox(height: 24.0)),
-          AppPrimaryButton(
-            text: AppStrings.get('back_to_sign_in', lang),
-            onPressed: () => context.pop(),
-          ),
+          const SizedBox(height: 24.0),
+          AppPrimaryButton(text: AppStrings.get('back_to_sign_in', lang), onPressed: () => context.pop()),
         ],
       ),
     );

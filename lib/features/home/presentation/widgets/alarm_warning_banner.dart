@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/services/alarm_permissions.dart';
 import '../../../../core/services/mock_data_service.dart';
+import '../../../../shared/widgets/fit_widgets.dart';
 
 /// Home: shown only when a setting the alarms need is off (notifications, exact alarms or
 /// full-screen), so a patient never thinks reminders are set when they cannot ring.
@@ -48,17 +49,18 @@ class _AlarmWarningBannerState extends ConsumerState<AlarmWarningBanner> with Wi
         ),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
-          child: Row(children: [
-            const Icon(Icons.notifications_off_rounded, color: AppColors.error, size: 26),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                bn ? 'অ্যালার্ম বাজবে না: ফোনের একটি সেটিং বন্ধ আছে।' : 'Alarms may not ring: a phone setting is off.',
-                style: const TextStyle(fontSize: 15, height: 1.3, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+          child: TextWithAction(
+            leading: const Icon(Icons.notifications_off_rounded, color: AppColors.error, size: 26),
+            text: Text(
+              bn ? 'অ্যালার্ম বাজবে না: ফোনের একটি সেটিং বন্ধ আছে।' : 'Alarms may not ring: a phone setting is off.',
+              style: const TextStyle(
+                fontSize: 15,
+                height: 1.3,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textPrimary,
               ),
             ),
-            const SizedBox(width: 6),
-            FilledButton(
+            action: FilledButton(
               onPressed: () => context.push('/alarm-setup'),
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.error,
@@ -67,7 +69,7 @@ class _AlarmWarningBannerState extends ConsumerState<AlarmWarningBanner> with Wi
               ),
               child: Text(bn ? 'ঠিক করুন' : 'Fix', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
             ),
-          ]),
+          ),
         ),
       ),
     );

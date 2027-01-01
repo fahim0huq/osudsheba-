@@ -12,41 +12,52 @@ Future<ReminderMethod?> showReminderMethodSheet(BuildContext context, {required 
   return showModalBottomSheet<ReminderMethod>(
     context: context,
     showDragHandle: true,
+    isScrollControlled: true,
     builder: (ctx) => SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-            child: Text(t('কীভাবে পাঠাবেন?', 'How do you want to send it?'),
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-          ),
-          ListTile(
-            leading: const Icon(Icons.notifications_active_rounded, color: AppColors.primary),
-            title: Text(t('অ্যাপে নোটিফিকেশন', 'Notification in the app')),
-            subtitle: Text(t('বিনা খরচে, দুই ফোনেই ইন্টারনেট লাগে', 'Free; both phones need internet')),
-            onTap: () => Navigator.of(ctx).pop(ReminderMethod.notification),
-          ),
-          ListTile(
-            leading: const Icon(Icons.sms_rounded, color: AppColors.primary),
-            title: Text(t('এসএমএস (আপনার সিম থেকে)', 'SMS (from your SIM)')),
-            subtitle: Text(phone == null
-                ? t('আপনার অপারেটর সাধারণ এসএমএস চার্জ কাটবে। প্রথমে নম্বর দিতে হবে।',
-                    'Your operator charges its normal SMS rate. You will enter their number first.')
-                : t('$phone-এ। আপনার অপারেটর সাধারণ এসএমএস চার্জ কাটবে।',
-                    'To $phone. Your operator charges its normal SMS rate.')),
-            trailing: phone == null
-                ? null
-                : IconButton(
-                    tooltip: t('নম্বর বদলান', 'Change number'),
-                    icon: const Icon(Icons.edit_rounded),
-                    onPressed: () => Navigator.of(ctx).pop(ReminderMethod.changeNumber),
-                  ),
-            onTap: () => Navigator.of(ctx).pop(ReminderMethod.sms),
-          ),
-          const SizedBox(height: 8),
-        ],
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+              child: Text(
+                t('কীভাবে পাঠাবেন?', 'How do you want to send it?'),
+                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+            ),
+            ListTile(
+              leading: const Icon(Icons.notifications_active_rounded, color: AppColors.primary),
+              title: Text(t('অ্যাপে নোটিফিকেশন', 'Notification in the app')),
+              subtitle: Text(t('বিনা খরচে, দুই ফোনেই ইন্টারনেট লাগে', 'Free; both phones need internet')),
+              onTap: () => Navigator.of(ctx).pop(ReminderMethod.notification),
+            ),
+            ListTile(
+              leading: const Icon(Icons.sms_rounded, color: AppColors.primary),
+              title: Text(t('এসএমএস (আপনার সিম থেকে)', 'SMS (from your SIM)')),
+              subtitle: Text(
+                phone == null
+                    ? t(
+                        'আপনার অপারেটর সাধারণ এসএমএস চার্জ কাটবে। প্রথমে নম্বর দিতে হবে।',
+                        'Your operator charges its normal SMS rate. You will enter their number first.',
+                      )
+                    : t(
+                        '$phone-এ। আপনার অপারেটর সাধারণ এসএমএস চার্জ কাটবে।',
+                        'To $phone. Your operator charges its normal SMS rate.',
+                      ),
+              ),
+              trailing: phone == null
+                  ? null
+                  : IconButton(
+                      tooltip: t('নম্বর বদলান', 'Change number'),
+                      icon: const Icon(Icons.edit_rounded),
+                      onPressed: () => Navigator.of(ctx).pop(ReminderMethod.changeNumber),
+                    ),
+              onTap: () => Navigator.of(ctx).pop(ReminderMethod.sms),
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
       ),
     ),
   );
@@ -71,6 +82,7 @@ Future<String?> askMobileNumber(BuildContext context, {required bool bn, require
         }
 
         return AlertDialog(
+          scrollable: true,
           title: Text(t('$name-এর মোবাইল নম্বর', "$name's mobile number")),
           content: Column(
             mainAxisSize: MainAxisSize.min,

@@ -9,6 +9,7 @@ import '../../../core/services/notification_service.dart';
 import '../../../core/services/auth_service.dart';
 import '../../../core/providers/subscription_provider.dart';
 import '../../../core/models/subscription.dart';
+import '../../../shared/widgets/fit_widgets.dart';
 import '../../../shared/widgets/fade_slide_in.dart';
 import '../../../shared/widgets/confirm_dialog.dart';
 import '../../../core/providers/family_providers.dart';
@@ -30,7 +31,7 @@ class SettingsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(title),
+        title: ShrinkToFit(child: Text(title)),
         backgroundColor: Colors.transparent,
         foregroundColor: AppColors.textPrimary,
         elevation: 0,
@@ -56,7 +57,8 @@ class SettingsScreen extends ConsumerWidget {
                   ],
                 ),
                 child: ListTile(
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                  contentPadding: const EdgeInsets.fromLTRB(12.0, 8.0, 4.0, 8.0),
+                  horizontalTitleGap: 12.0,
                   leading: Container(
                     padding: const EdgeInsets.all(8.0),
                     decoration: BoxDecoration(
@@ -400,6 +402,7 @@ class SettingsScreen extends ConsumerWidget {
       barrierDismissible: false,
       builder: (BuildContext context) {
         return AlertDialog(
+          scrollable: true,
           title: Row(
             children: [
               const Icon(Icons.warning_rounded, color: AppColors.error, size: 24),
@@ -508,7 +511,7 @@ class SettingsScreen extends ConsumerWidget {
             color: Colors.white,
             borderRadius: BorderRadius.vertical(top: Radius.circular(24.0)),
           ),
-          child: Column(
+          child: SingleChildScrollView(child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -527,18 +530,18 @@ class SettingsScreen extends ConsumerWidget {
                 children: [
                   const Icon(Icons.stars_rounded, color: Colors.amber, size: 28),
                   const SizedBox(width: 10),
-                  Text(
+                  Expanded(child: Text(
                     isBn ? 'সাবস্ক্রিপশন ব্যবস্থাপনা' : 'Manage Subscription',
                     style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18.0, color: AppColors.textPrimary),
-                  ),
+                  )),
                 ],
               ),
               const Divider(height: 24.0),
               if (!isEntitled) ...[
                 Text(
-                  isBn 
-                    ? 'আপনার কোনো সক্রিয় সাবস্ক্রিপশন নেই। ওষুধসেবার প্রিমিয়াম ফিচারসমূহ ব্যবহার করতে সাবস্ক্রাইব করুন।' 
-                    : 'You do not have an active subscription. Subscribe to unlock all OsudSheba premium features.',
+                  isBn
+                      ? 'আপনার কোনো সক্রিয় সাবস্ক্রিপশন নেই। ওষুধসেবার প্রিমিয়াম ফিচারসমূহ ব্যবহার করতে সাবস্ক্রাইব করুন।'
+                      : 'You do not have an active subscription. Subscribe to unlock all OsudSheba premium features.',
                   style: const TextStyle(fontSize: 14.0, color: AppColors.textSecondary),
                 ),
                 const SizedBox(height: 20.0),
@@ -589,7 +592,7 @@ class SettingsScreen extends ConsumerWidget {
               ],
               const SizedBox(height: 12.0),
             ],
-          ),
+          )),
         );
       },
     );
@@ -600,11 +603,12 @@ class SettingsScreen extends ConsumerWidget {
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
+          scrollable: true,
           title: Row(
             children: [
               const Icon(Icons.warning_rounded, color: AppColors.error),
               const SizedBox(width: 8),
-              Text(isBn ? 'সাবস্ক্রিপশন বাতিল' : 'Cancel Subscription'),
+              Expanded(child: Text(isBn ? 'সাবস্ক্রিপশন বাতিল' : 'Cancel Subscription')),
             ],
           ),
           content: Text(
@@ -674,15 +678,17 @@ class SettingsScreen extends ConsumerWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: const TextStyle(color: AppColors.textSecondary, fontSize: 13.5)),
-          Text(
+          Flexible(child: Text(label, style: const TextStyle(color: AppColors.textSecondary, fontSize: 13.5))),
+          const SizedBox(width: 10),
+          Flexible(child: Text(
             value,
+            textAlign: TextAlign.end,
             style: TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 13.5,
               color: color ?? AppColors.textPrimary,
             ),
-          ),
+          )),
         ],
       ),
     );

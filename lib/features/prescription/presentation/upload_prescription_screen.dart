@@ -9,6 +9,7 @@ import '../../../core/services/prescription_service.dart';
 import '../../../shared/widgets/app_primary_button.dart';
 import '../../../shared/widgets/app_secondary_button.dart';
 import 'widgets/scan_photo_preview.dart';
+import '../../../shared/widgets/fit_widgets.dart';
 
 /// Scan: photograph a prescription (printed: read automatically; handwritten: type the
 /// names while looking at the photo) or the medicine packets. All on the phone, free.
@@ -62,6 +63,7 @@ class _UploadPrescriptionScreenState extends ConsumerState<UploadPrescriptionScr
       showDialog<void>(
         context: context,
         builder: (context) => AlertDialog(
+          scrollable: true,
           title: Text(bn ? 'পড়া যায়নি' : 'Could not read the photo'),
           content: Text(
             bn
@@ -96,9 +98,11 @@ class _UploadPrescriptionScreenState extends ConsumerState<UploadPrescriptionScr
       );
     }
 
+    // Two long labels: on a narrow phone or at large text the words need the icons' room.
+    final icons = MediaQuery.sizeOf(context).width >= 340 && MediaQuery.textScalerOf(context).scale(1) <= 1.3;
     return Scaffold(
       appBar: AppBar(
-        title: Text(bn ? 'স্ক্যান' : 'Scan'),
+        title: ShrinkToFit(child: Text(bn ? 'স্ক্যান' : 'Scan')),
         backgroundColor: Colors.transparent,
         foregroundColor: AppColors.textPrimary,
         elevation: 0,
@@ -114,15 +118,17 @@ class _UploadPrescriptionScreenState extends ConsumerState<UploadPrescriptionScr
                 segments: [
                   ButtonSegment(
                     value: false,
-                    icon: const Icon(Icons.description_rounded),
+                    icon: icons ? const Icon(Icons.description_rounded) : null,
                     label: Text(bn ? 'প্রেসক্রিপশন' : 'Prescription'),
                   ),
                   ButtonSegment(
                     value: true,
-                    icon: const Icon(Icons.medication_rounded),
+                    icon: icons ? const Icon(Icons.medication_rounded) : null,
                     label: Text(bn ? 'ওষুধের প্যাকেট' : 'Medicine packets'),
                   ),
                 ],
+                showSelectedIcon: icons,
+                style: SegmentedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 6)),
                 selected: {_packets},
                 onSelectionChanged: (s) => setState(() {
                   _packets = s.first;

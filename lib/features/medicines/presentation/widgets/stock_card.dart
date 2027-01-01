@@ -80,7 +80,7 @@ class StockCard extends ConsumerWidget {
           borderRadius: BorderRadius.circular(14),
           onTap: () => setStock(context, ref, m, lang),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             child: Row(
               children: [
                 const Icon(Icons.inventory_2_outlined, color: AppColors.primary, size: 22),
@@ -88,8 +88,6 @@ class StockCard extends ConsumerWidget {
                 Expanded(
                   child: Text(
                     bn ? 'স্টক লিখুন · শেষের আগে মনে করাব' : 'Add stock · we remind you before it runs out',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 15, color: AppColors.primaryDark, fontWeight: FontWeight.w600),
                   ),
                 ),
@@ -106,7 +104,7 @@ class StockCard extends ConsumerWidget {
         ? ''
         : ' · ${bn ? 'শেষ' : 'until'} ${localDigits(shortDate(s.runsOutOn!), lang)}';
     return Container(
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
+      padding: const EdgeInsets.fromLTRB(14, 11, 14, 6),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
@@ -125,9 +123,13 @@ class StockCard extends ConsumerWidget {
                   style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
                 ),
               ),
-              Text(
-                daysLeftText(s, lang),
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: color),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  daysLeftText(s, lang),
+                  textAlign: TextAlign.end,
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: color),
+                ),
               ),
             ],
           ),
@@ -150,7 +152,10 @@ class StockCard extends ConsumerWidget {
               style: const TextStyle(fontSize: 13.5, color: AppColors.textSecondary),
             ),
           ],
-          Row(
+          // Drops to a second line when the buttons do not fit next to each other.
+          Wrap(
+            alignment: WrapAlignment.end,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               if (s.needsBuying)
                 TextButton.icon(
@@ -158,7 +163,6 @@ class StockCard extends ConsumerWidget {
                   label: Text(bn ? 'কী কিনবেন' : 'What to buy'),
                   onPressed: () => context.push('/refill?medicineId=${m.id}'),
                 ),
-              const Spacer(),
               TextButton(
                 onPressed: () => setStock(context, ref, m, lang),
                 child: Text(bn ? 'ঠিক করুন' : 'Correct', style: const TextStyle(color: AppColors.textSecondary)),

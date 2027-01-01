@@ -4,6 +4,7 @@ import '../../../core/utils/alert_text.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/services/mock_data_service.dart';
 import '../../../shared/widgets/fade_slide_in.dart';
+import '../../../shared/widgets/fit_widgets.dart';
 
 class CaregiverAlertsScreen extends ConsumerWidget {
   const CaregiverAlertsScreen({super.key});
@@ -18,7 +19,7 @@ class CaregiverAlertsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(title),
+        title: ShrinkToFit(child: Text(title)),
         backgroundColor: Colors.transparent,
         foregroundColor: AppColors.textPrimary,
         elevation: 0,
@@ -135,26 +136,30 @@ class CaregiverAlertsScreen extends ConsumerWidget {
                                       child: Column(
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
-                                          Row(
-                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              Text(
-                                                alertSeverityText(alert, lang),
-                                                style: TextStyle(
-                                                  color: severityColor,
-                                                  fontWeight: FontWeight.bold,
-                                                  fontSize: 13.5,
+                                          SizedBox(
+                                            width: double.infinity,
+                                            child: Wrap(
+                                              alignment: WrapAlignment.spaceBetween,
+                                              spacing: 8,
+                                              children: [
+                                                Text(
+                                                  alertSeverityText(alert, lang),
+                                                  style: TextStyle(
+                                                    color: severityColor,
+                                                    fontWeight: FontWeight.bold,
+                                                    fontSize: 13.5,
+                                                  ),
                                                 ),
-                                              ),
-                                              Text(
-                                                alertTimeText(alert, lang, DateTime.now()),
-                                                style: const TextStyle(
-                                                  color: AppColors.textSecondary,
-                                                  fontSize: 13.5,
-                                                  fontWeight: FontWeight.w500,
+                                                Text(
+                                                  alertTimeText(alert, lang, DateTime.now()),
+                                                  style: const TextStyle(
+                                                    color: AppColors.textSecondary,
+                                                    fontSize: 13.5,
+                                                    fontWeight: FontWeight.w500,
+                                                  ),
                                                 ),
-                                              ),
-                                            ],
+                                              ],
+                                            ),
                                           ),
                                           const SizedBox(height: 6.0),
                                           Text(

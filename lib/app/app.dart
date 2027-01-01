@@ -7,7 +7,9 @@ import 'package:flutter/services.dart';
 import 'router.dart';
 import 'theme.dart';
 import '../core/services/notification_service.dart';
+import '../core/services/auth_service.dart';
 import '../core/services/mock_data_service.dart';
+import '../core/models/auth_user.dart';
 import '../core/models/mock_models.dart';
 import '../core/utils/time_utils.dart';
 import '../core/services/local_storage_service.dart';
@@ -47,6 +49,11 @@ class _OsudShebaAppState extends ConsumerState<OsudShebaApp> with WidgetsBinding
         if (family != null) registerForPush(family, uid);
       }
     }, fireImmediately: true);
+    // Nobody signed in: no alarm may ring. Only on a definite answer, not while loading.
+    ref.listenManual<AsyncValue<AuthUser?>>(authStateProvider, (previous, next) {
+      if (!_signedOut(next)) return;
+      NotificationService.instance.clearWhenSignedOut(() => mounted && _signedOut(ref.read(authStateProvider)));
+    }, fireImmediately: true);
     // Check for overdue doses every few minutes while the app is running.
     _missedDoseTimer = Timer.periodic(const Duration(minutes: 5), (_) => _reconcileDoses());
     _notificationSubscription = NotificationService.selectNotificationPayload.stream.listen((String? payload) {
@@ -78,6 +85,9 @@ class _OsudShebaAppState extends ConsumerState<OsudShebaApp> with WidgetsBinding
       } catch (_) {}
     });
   }
+
+  static bool _signedOut(AsyncValue<AuthUser?> auth) =>
+      auth.hasValue && !auth.isLoading && !auth.hasError && auth.value == null;
 
   void _handlePayloadNavigation(String? payload) {
     if (payload == null) return;

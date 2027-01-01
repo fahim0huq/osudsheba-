@@ -14,6 +14,7 @@ import '../../../shared/widgets/confirm_dialog.dart';
 import '../../../core/providers/family_providers.dart';
 import 'cloud_backup_tile.dart';
 import 'delete_account_tile.dart';
+import 'keep_reminders_dialog.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -656,7 +657,8 @@ class SettingsScreen extends ConsumerWidget {
                       backgroundColor: AppColors.success,
                     ),
                   );
-                  context.go('/subscription');
+                  await askToKeepReminders(context, ref);
+                  if (context.mounted) context.go('/subscription');
                 }
               },
               style: ElevatedButton.styleFrom(backgroundColor: AppColors.error, foregroundColor: Colors.white),

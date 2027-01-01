@@ -649,6 +649,21 @@ class NotificationService {
     }
   }
 
+  /// Clears every alarm when nobody is signed in: ones left behind by an earlier install
+  /// (restored by Android's backup) would otherwise ring for a person with no account here.
+  /// Queued with the rebuilds, and skipped if someone signed in meanwhile, so it can never
+  /// wipe the alarms of a user whose medicines have just loaded.
+  Future<void> clearWhenSignedOut(bool Function() stillSignedOut) {
+    if (kIsWeb) return Future.value();
+    _serial = _serial.then((_) async {
+      if (!stillSignedOut()) return;
+      _lastMeds = null; // a late dismissTimeSlot must not rebuild them
+      _lastLogs = null;
+      await cancelAll();
+    });
+    return _serial;
+  }
+
   /// Cancel alarms that mention a specific medicine (used before a full reschedule).
   Future<void> cancelForMedicine(String medicineId) async {
     if (kIsWeb) return;
